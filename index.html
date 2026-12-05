@@ -96,9 +96,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const key=(k,m)=>k+'|'+m.trim().toLowerCase();
 const num=a=>{const v=parseFloat(String(a==null?'':a).replace(',','.'));return isFinite(v)&&v>=0&&v<=100?v:null};
 const avg=a=>{const x=a.map(num).filter(v=>v!==null);return x.length?x.reduce((p,c)=>p+c)/x.length:null};
+const RMIN=50,RMAX=99;  // batas bawah & atas nilai raport
 function raport(g){const c=[avg(g.slice(0,4)),avg(g.slice(4,8)),num(g[8]),num(g[9])];
  if(c.some(v=>v===null))return null;const w=S.w.map(Number),t=w.reduce((p,c)=>p+c,0);if(!t)return null;
- return Math.round(c.reduce((p,v,i)=>p+v*w[i],0)/t)}
+ return Math.min(RMAX,Math.max(RMIN,Math.round(c.reduce((p,v,i)=>p+v*w[i],0)/t)))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)}
 
 function buildKls(){let grp='';let h='';
