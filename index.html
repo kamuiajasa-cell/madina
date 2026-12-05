@@ -74,6 +74,7 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 .lg.big{width:112px;height:112px;margin:0 auto 14px;border-width:4px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}.brand b{display:block;font-size:20px;line-height:1.2}.brand small{font-size:15px;opacity:.9}
 .hero.ob{text-align:center;padding-top:calc(32px + env(safe-area-inset-top,0px))}
+.xn{display:flex;align-items:center;gap:6px}.xn span{flex:0 0 auto}.xn input{flex:1;min-width:0}
 </style></head><body>
 <div id="ob" hidden><header class="hero ob"><div class="lg big" role="img" aria-label="Logo Madin Al-Kamal"></div><h1>Form Nilai<br>Madin Al-Kamal</h1><div class="sm">Selamat datang</div></header>
 <form class="obc" id="of" autocomplete="off">
@@ -158,7 +159,7 @@ function render(){
  $('tb').innerHTML=rows.map((r,i)=>{
   let td='';for(let j=0;j<10;j++){const sep=j==0?'':'';const cl=(j==4||j==8?'sep':'');
    td+=`<td class="${cl}"><input class="g${r.g[j]!==''&&num(r.g[j])===null?' bad':''}" inputmode="decimal" data-i="${i}" data-j="${j}" value="${esc(r.g[j])}"></td>`}
-  const nm=r.x?`<input data-i="${i}" data-n="1" value="${esc(r.n)}" placeholder="Nama santri">`:`${i+1}. ${esc(r.n)}`;
+  const nm=r.x?`<div class="xn"><span>${i+1}.</span><input data-i="${i}" data-n="1" value="${esc(r.n)}" placeholder="Nama santri"></div>`:`${i+1}. ${esc(r.n)}`;
   const rp=raport(r.g);
   return `<tr><td class="nm">${nm}</td>${td}<td class="rp sep" id="rp${i}">${rp===null?'–':rp}</td></tr>`}).join('');
  pvr();applyMode();prog()}
@@ -174,7 +175,7 @@ const setMpl=()=>{S.mpl=$('mpl').value.trim();save();render()};let mt;$('mpl').o
 function tab(t){$('vn').hidden=t!=='vn';$('vm').hidden=t!=='vm';$('act').hidden=t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.querySelector('.nav').onclick=ev=>{const b=ev.target.closest('button');if(b)tab(b.dataset.t)};
 $('add').onclick=()=>{const e=cur(true);if(!e)return toast('Isi Mapel dulu');e.rows.push({n:'',g:Array(10).fill(''),x:1});save();render();
- const n=document.querySelector(`input[data-n][data-i="${e.rows.length-1}"]`);if(n)n.focus()};
+ const n=(S.mode==='tb'?$('tb'):$('pv')).querySelector(`input[data-n][data-i="${e.rows.length-1}"]`);if(n)n.focus()};
 $('del').onclick=()=>{const e=cur(false);if(!e)return;if(confirm('Hapus semua nilai '+CLASSES[e.kid].k+' · '+e.mapel+'?\n\n'+(e.sent?'Nilai yang sudah terkirim tetap aman di database, tetapi isian di perangkat ini akan hilang.\n\n':'')+'Tindakan ini tidak bisa dibatalkan.')){delete S.entries[key(e.kid,e.mapel)];save();render();toast('Isian dihapus')}};
 
 // pengaturan bobot
@@ -224,7 +225,7 @@ function pvChips(){const rs=rowsNow(),T=rs.length,cnt=j=>rs.filter(r=>num(r.g[j]
  $('ml').innerHTML=[...new Set(Object.values(S.entries).map(e=>e.mapel))].map(m=>`<option value="${esc(m)}">`).join('')}
 function pvr(){const rs=rowsNow(),j=S.col;
  $('pv').innerHTML=rs.map((r,i)=>{const rp=raport(r.g);
-  const nm=r.x?`<input data-i="${i}" data-n="1" value="${esc(r.n)}" placeholder="Nama santri">`:`${i+1}. ${esc(r.n)}`;
+  const nm=r.x?`<div class="xn"><span>${i+1}.</span><input data-i="${i}" data-n="1" value="${esc(r.n)}" placeholder="Nama santri"></div>`:`${i+1}. ${esc(r.n)}`;
   return `<div class="pr"><div class="pn">${nm}<small id="pr${i}">${rp===null?'':'Raport '+rp}</small></div><input class="g${r.g[j]!==''&&num(r.g[j])===null?' bad':''}" inputmode="decimal" placeholder="–" data-i="${i}" data-j="${j}" value="${esc(r.g[j])}"></div>`}).join('')}
 function updateRp(i,e){const rp=raport(e.rows[i].g),a=$('rp'+i),b=$('pr'+i);if(a)a.textContent=rp===null?'–':rp;if(b)b.textContent=rp===null?'':'Raport '+rp}
 function onIn(ev){const t=ev.target,e=cur(true);if(!e)return;const i=+t.dataset.i;
