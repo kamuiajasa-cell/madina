@@ -2,6 +2,8 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Form Nilai Madin Al-Kamal</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f6b4f"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nilai Madin">
 <style>
 :root{--bg:#f6f5f0;--card:#fff;--tx:#1d2a24;--mut:#6b756f;--ac:#1f6b4f;--acx:#fff;--bd:#d9ddd6;--hd:#e8efe9;--bad:#c0392b;--badbg:#fdecea}
 @media(prefers-color-scheme:dark){:root{--bg:#161b18;--card:#202723;--tx:#e8ede9;--mut:#9aa6a0;--ac:#4fb58a;--acx:#0d1a14;--bd:#34403a;--hd:#2a352f;--bad:#ff8a7a;--badbg:#3a2220}}
@@ -225,5 +227,6 @@ async function boot(){
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th+' · isi nilai, otomatis tersimpan di perangkat ini';
  buildKls();wt();$('kls').value=S.kid;$('mpl').value=S.mpl;$('ust').value=S.ust;render()}
 $('kd').onclick=()=>{localStorage.removeItem('madinKode');localStorage.removeItem('madinCfg');location.reload()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
 </script></body></html>
