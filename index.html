@@ -93,13 +93,13 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <div id="vn">
 <div class="card pick">
 <label for="kls"><span class="n">1</span>Pilih kelas</label><select id="kls"></select>
-<label for="mpl"><span class="n">2</span>Tulis nama pelajaran</label><input class="t" id="mpl" list="ml" placeholder="Contoh: Fiqih" autocomplete="off" enterkeyhint="done"><datalist id="ml"></datalist>
+<label for="mpl"><span class="n">2</span>Pilih pelajaran</label><select id="mpl"></select>
 </div>
 <div id="ls"></div>
 
 <div class="st"><span class="n">3</span>Isi nilai santri</div>
 <div class="prog"><span id="pt"></span><span id="pc"></span></div><div class="bar"><i id="pb"></i></div>
-<div class="hint" id="hint"><b>Cara pakai:</b><ol><li>Pilih kelas</li><li>Tulis nama pelajaran</li><li>Isi nilai santri (tersimpan otomatis)</li><li>Selesai? Tekan tombol <b>Kirim Nilai</b></li></ol></div>
+<div class="hint" id="hint"><b>Cara pakai:</b><ol><li>Pilih kelas</li><li>Pilih pelajaran</li><li>Isi nilai santri (tersimpan otomatis)</li><li>Selesai? Tekan tombol <b>Kirim Nilai</b></li></ol></div>
 
 <div class="tabs"><button data-m="pv">Isi per nilai</button><button data-m="tb">Tabel lengkap</button></div>
 <div id="pvbox"><div class="chips" id="chips"></div><button class="link" id="fa"></button><div class="pv" id="pv" data-box></div></div>
@@ -151,6 +151,35 @@ function buildKls(){let grp='';let h='';
 CLASSES.forEach((c,i)=>{if(c.g!==grp){if(grp)h+='</optgroup>';h+=`<optgroup label="${esc(c.g)}">`;grp=c.g}h+=`<option value="${i}">${esc(c.k)} (${c.names.length} santri)</option>`});
 $('kls').innerHTML=h+'</optgroup>';}
 
+/* ===== Daftar pelajaran per kelas (ubah di sini bila ada perubahan) ===== */
+const MP={
+ W1:["I'lal","Shorof","Nahwu","I'rob","Muthola'ah","Tajwid"],
+ W23:["I'lal","Shorof","Nahwu","I'rob","Muthola'ah"],
+ MDK1:["Kifayatul Akhyar","Shorof","Nahwu","I'rob","Muthola'ah"],
+ MDK2:["Kifayatul Akhyar","Ushul Fiqh","Nahwu","Qowaidul Lughoh","Muthola'ah"],
+ MDK3:["Kifayatul Akhyar","Qowaidul Fiqih","Nahwu","Hadits","Muthola'ah"],
+ MANPK1:["Hadist","Shorof","Nahwu","Ta'lim","Fiqh"],
+ MANPK2:["Hadist","Shorof","Nahwu","Bidayatul","Fiqh","Qowaidul Lughoh"],
+ MANPK3:["Hadist","Shorof","Nahwu","Tafsir","Fiqh","Qowaidul Lughoh"],
+ ULYA:["Fiqh","Shorof","Akhlaq","Fiqh Praktek","Nahwu","Tajwid"]
+};
+function mapelOf(c){if(!c)return[];
+ const t=((c.k||'')+' '+(c.g||'')).toUpperCase(),dg=((c.k||'').match(/[1-3]/)||(c.g||'').match(/[1-3]/)||[''])[0];
+ if(t.includes('ULYA'))return MP.ULYA;
+ if(t.includes('MANPK'))return MP['MANPK'+dg]||[];
+ if(t.includes('MDK'))return MP['MDK'+dg]||[];
+ if(t.includes('MDU')||t.includes('WUSTH')||t.includes('WUSTO'))return dg==='1'?MP.W1:(dg?MP.W23:[]);
+ return[]}
+const OTHER='__lain',EXTRA={};
+function buildMpl(want){
+ const l=[];const add=m=>{m=String(m||'').trim();if(m&&!l.some(x=>x.toLowerCase()===m.toLowerCase()))l.push(m)};
+ mapelOf(CLASSES[S.kid]).forEach(add);
+ Object.values(S.entries).filter(e=>e.kid===S.kid).forEach(e=>add(e.mapel));
+ (EXTRA[S.kid]||[]).forEach(add);
+ $('mpl').innerHTML='<option value="">— Pilih pelajaran —</option>'+l.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('')+'<option value="'+OTHER+'">➕ Pelajaran lain…</option>';
+ const w=String(want||'').trim().toLowerCase(),f=l.find(x=>x.toLowerCase()===w);
+ $('mpl').value=f||''}
+
 function cur(create){const m=$('mpl').value.trim();if(!m)return null;const k=key(S.kid,m);
  if(!S.entries[k]&&create)S.entries[k]={kid:S.kid,k:CLASSES[S.kid].k,mapel:m,ust:S.ust,rows:CLASSES[S.kid].names.map(n=>({n,g:Array(10).fill('')}))};
  return S.entries[k]||null}
@@ -174,8 +203,8 @@ function prog(){const e=cur(false);$('dz').hidden=!(e&&has(e));if(e)$('del').tex
  $('pb').style.width=(tot?d/tot*100:0)+'%';pvChips();list()}
 
 
-$('kls').onchange=()=>{S.kid=+$('kls').value;save();render()};
-const setMpl=()=>{S.mpl=$('mpl').value.trim();save();render()};let mt;$('mpl').onchange=setMpl;$('mpl').oninput=()=>{clearTimeout(mt);mt=setTimeout(setMpl,500)};$('mpl').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('mpl').blur()}};
+$('kls').onchange=()=>{S.kid=+$('kls').value;buildMpl(S.mpl);S.mpl=$('mpl').value;save();render()};
+const setMpl=()=>{let v=$('mpl').value;if(v===OTHER){const n=(prompt('Tulis nama pelajaran:')||'').trim().replace(/\s+/g,' ');if(n){(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(n);buildMpl(n)}else buildMpl(S.mpl);v=$('mpl').value}S.mpl=v.trim();save();render()};$('mpl').onchange=setMpl;
 function tab(t){$('vn').hidden=t!=='vn';$('vm').hidden=t!=='vm';$('act').hidden=t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.querySelector('.nav').onclick=ev=>{const b=ev.target.closest('button');if(b)tab(b.dataset.t)};
 $('add').onclick=()=>{const e=cur(true);if(!e)return toast('Isi Mapel dulu');e.rows.push({n:'',g:Array(10).fill(''),x:1});save();render();
@@ -186,7 +215,7 @@ $('del').onclick=()=>{const e=cur(false);if(!e)return;if(confirm('Hapus semua ni
 const wt=()=>$('wt').innerHTML=['Tugas','U. Harian','UTS','UAS'].map((n,i)=>`<div><span>${n}</span><input type="number" min="0" data-w="${i}" value="${S.w[i]}"></div>`).join('');
 $('wt').oninput=ev=>{S.w[+ev.target.dataset.w]=+ev.target.value||0;save();render()};
 
-$('ls').onclick=ev=>{const l=ev.target.closest('.li');if(!l)return;const e=S.entries[l.dataset.k];S.kid=e.kid;$('kls').value=e.kid;$('mpl').value=e.mapel;S.mpl=e.mapel;save();render();window.scrollTo({top:0,behavior:'smooth'})};
+$('ls').onclick=ev=>{const l=ev.target.closest('.li');if(!l)return;const e=S.entries[l.dataset.k];S.kid=e.kid;$('kls').value=e.kid;buildMpl(e.mapel);S.mpl=e.mapel;save();render();window.scrollTo({top:0,behavior:'smooth'})};
 
 // ekspor
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -226,7 +255,7 @@ function pvChips(){const rs=rowsNow(),T=rs.length,cnt=j=>rs.filter(r=>num(r.g[j]
  if(gc>1)h+='<div class="cr sub">'+[...Array(gc).keys()].map(k=>chip(S.col==gs+k,full(gs+k),'data-c="'+(gs+k)+'"',k+1,(full(gs+k)?'✓ ':'')+cnt(gs+k)+'/'+T)).join('')+'</div>';
  $('chips').innerHTML=h;
  $('fa').textContent='Isi semua yang kosong ('+CN[S.col]+')…';
- $('ml').innerHTML=[...new Set(Object.values(S.entries).map(e=>e.mapel))].map(m=>`<option value="${esc(m)}">`).join('')}
+ }
 function pvr(){const rs=rowsNow(),j=S.col;
  $('pv').innerHTML=rs.map((r,i)=>{const rp=raport(r.g);
   const nm=r.x?`<div class="xn"><span>${i+1}.</span><input data-i="${i}" data-n="1" value="${esc(r.n)}" placeholder="Nama santri"><button class="rm" type="button" data-i="${i}" aria-label="Hapus santri ini">✕</button></div>`:`${i+1}. ${esc(r.n)}`;
@@ -278,7 +307,7 @@ function start(c,nm){
  if(!CLASSES[S.kid])S.kid=0;
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th;
  $('who').textContent=nm;$('who2').textContent=nm;tab('vn');$('ob').hidden=true;$('app').hidden=false;
- buildKls();wt();$('kls').value=S.kid;$('mpl').value=S.mpl;render();save()}
+ buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save()}
 $('of').onsubmit=async ev=>{ev.preventDefault();
  const k=$('ik').value.trim(),n=$('in').value.trim().replace(/\s+/g,' '),er=$('oe'),b=$('ib');er.textContent='';
  if(!k){$('ik').focus();er.textContent='Mohon isi kode akses.';return}
