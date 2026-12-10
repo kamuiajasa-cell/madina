@@ -78,6 +78,7 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 .hero.ob{text-align:center;padding-top:calc(32px + env(safe-area-inset-top,0px))}
 .xn{display:flex;align-items:center;gap:6px}.xn span{flex:0 0 auto}.xn input{flex:1;min-width:0}
 .rm{flex:0 0 auto;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;font-size:15px;line-height:1;color:var(--bad);border:1.5px solid var(--bad);background:none;border-radius:8px}.xn input{min-height:44px}
+.cr.g5 .chip{font-size:13px}.cr.sub.tx .chip{font-size:15px}.ab{display:flex;gap:4px}.ab button{min-width:44px;min-height:48px;padding:0;font-size:18px;border-radius:10px}.ab button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 </style></head><body>
 <div id="ob" hidden><header class="hero ob"><div class="lg big" role="img" aria-label="Logo Madin Al-Kamal"></div><h1>Form Nilai<br>Madin Al-Kamal</h1><div class="sm">Selamat datang</div></header>
 <form class="obc" id="of" autocomplete="off">
@@ -110,6 +111,13 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <div class="hint" style="margin-top:8px">Nilai 0–100, boleh koma. Enter pindah ke santri berikutnya. Raport muncul setelah Tugas, U. Harian, UTS, UAS terisi. <button class="link" id="add" style="padding:0">+ Tambah santri yang belum ada</button></div>
 
 <div class="dz" id="dz" hidden><button id="del">Hapus isian</button></div>
+</div>
+<div id="vp" hidden style="padding-bottom:150px">
+<div class="card pick"><label for="pk"><span class="n">1</span>Pilih kelas</label><select id="pk"></select></div>
+<div class="st"><span class="n">2</span>Isi data pengurus</div>
+<div class="prog"><span id="ppt"></span><span id="ppc"></span></div><div class="bar"><i id="ppb"></i></div>
+<div class="chips" id="pch"></div><button class="link" id="pfa"></button><div class="pv" id="ppv"></div>
+<div class="fab" id="actp"><button class="p" id="pbk">Kirim Data</button></div>
 </div>
 <div id="vm" hidden>
 <div class="card panel on" id="pn">
@@ -205,7 +213,7 @@ function prog(){const e=cur(false);$('dz').hidden=!(e&&has(e));if(e)$('del').tex
 
 $('kls').onchange=()=>{S.kid=+$('kls').value;buildMpl(S.mpl);S.mpl=$('mpl').value;save();render()};
 const setMpl=()=>{let v=$('mpl').value;if(v===OTHER){const n=(prompt('Tulis nama pelajaran:')||'').trim().replace(/\s+/g,' ');if(n){(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(n);buildMpl(n)}else buildMpl(S.mpl);v=$('mpl').value}S.mpl=v.trim();save();render()};$('mpl').onchange=setMpl;
-function tab(t){$('vn').hidden=t!=='vn';$('vm').hidden=t!=='vm';$('act').hidden=t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
+function tab(t){const P=CFG.role==='pengurus';$('vn').hidden=P||t!=='vn';$('vp').hidden=!P||t!=='vn';$('vm').hidden=t!=='vm';$('act').hidden=P||t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.querySelector('.nav').onclick=ev=>{const b=ev.target.closest('button');if(b)tab(b.dataset.t)};
 $('add').onclick=()=>{const e=cur(true);if(!e)return toast('Isi Mapel dulu');e.rows.push({n:'',g:Array(10).fill(''),x:1});save();render();
  const n=(S.mode==='tb'?$('tb'):$('pv')).querySelector(`input[data-n][data-i="${e.rows.length-1}"]`);if(n)n.focus()};
@@ -307,7 +315,7 @@ function start(c,nm){
  if(!CLASSES[S.kid])S.kid=0;
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th;
  $('who').textContent=nm;$('who2').textContent=nm;tab('vn');$('ob').hidden=true;$('app').hidden=false;
- buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save()}
+ buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save();if(c.role==='pengurus')initP()}
 $('of').onsubmit=async ev=>{ev.preventDefault();
  const k=$('ik').value.trim(),n=$('in').value.trim().replace(/\s+/g,' '),er=$('oe'),b=$('ib');er.textContent='';
  if(!k){$('ik').focus();er.textContent='Mohon isi kode akses.';return}
@@ -327,6 +335,48 @@ async function boot(){
   else if(r.err&&r.err!=='net'&&r.err.startsWith('Kode')){localStorage.removeItem('madinKode');localStorage.removeItem('madinCfg');KEY='';showOb('Kode akses sudah tidak berlaku. Masukkan kode yang baru.')}
   return}
  showOb()}
+
+/* ===== Halaman pengurus: hafalan, tes baca, kepribadian, catatan & absensi ===== */
+let SP={d:{},k:0,c:0};const PK=()=>'madinP-'+CFG.id,savP=()=>{try{localStorage.setItem(PK(),JSON.stringify(SP))}catch(e){}};
+const GP=[['Hafalan','h'],['Tes Baca','b'],['Kepribadian','k'],['Catatan','c'],['Absensi','a']];
+function colsP(){const c=CLASSES[SP.k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
+ return[].concat(p.h.map(x=>({g:'h',l:x.n,t:x.j})),p.b.map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
+function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
+ e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
+const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
+function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs[SP.c],T=e.rows.length,cnt=i=>e.rows.filter(r=>r.v[i]!=='').length;
+ const gs=GP.filter(([,g])=>cs.some(c=>c.g===g)),ids=g=>cs.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
+ const chip=(on,ok,i,t,sm)=>`<button class="chip${on?' on':''}${ok?' ok':''}" data-c="${i}">${esc(t)}<small>${ok?'✓ ':''}${sm}</small></button>`;
+ let h=`<div class="cr g5" style="grid-template-columns:repeat(${gs.length},1fr)">`+gs.map(([n,g])=>{const a=ids(g),d=a.filter(i=>cnt(i)===T).length;return chip(col.g===g,d===a.length,a[0],n,d+'/'+a.length)}).join('')+'</div>';
+ const sub=ids(col.g);if(sub.length>1)h+=`<div class="cr sub tx" style="grid-template-columns:repeat(${Math.min(sub.length,3)},1fr)">`+sub.map(i=>chip(i===SP.c,cnt(i)===T,i,cs[i].l,cnt(i)+'/'+T)).join('')+'</div>';
+ $('pch').innerHTML=h;
+ if(!cs.some(c=>c.g==='h'||c.g==='b'))h='';
+ $('pfa').textContent='Isi semua yang kosong ('+col.l+')…';$('pfa').style.display=col.t==='t'?'none':'';
+ $('ppt').textContent=col.l+': '+cnt(SP.c)+' dari '+T+' santri';$('ppc').textContent=T?Math.round(cnt(SP.c)/T*100)+'%':'';$('ppb').style.width=(T?cnt(SP.c)/T*100:0)+'%';
+ $('ppv').innerHTML=e.rows.map((r,i)=>{const x=r.v[SP.c],nm=`<div class="pn">${i+1}. ${esc(r.n)}</div>`;
+  if(col.t==='g')return`<div class="pr">${nm}<div class="ab">`+[...'ABCDE'].map(L=>`<button type="button" class="${x===L?'on':''}" data-i="${i}" data-pil="${L}">${L}</button>`).join('')+'</div></div>';
+  if(col.t==='t')return`<div class="pr" style="flex-wrap:wrap">${nm}<input class="t" dir="auto" style="flex:1 0 100%;min-height:50px;font-size:18px" data-p="1" data-i="${i}" value="${esc(x)}" placeholder="Catatan (boleh Arab)"></div>`;
+  return`<div class="pr">${nm}<input class="g${okP(col.t,x)?'':' bad'}" inputmode="decimal" placeholder="–" data-p="1" data-i="${i}" value="${esc(x)}"></div>`}).join('');
+ if(col.t==='n'||col.t==='j'||col.t==='d')$('ppv').dataset.t=col.t}
+function initP(){try{const s=JSON.parse(localStorage.getItem(PK()));if(s)SP=Object.assign(SP,s)}catch(e){}
+ if(!CLASSES[SP.k])SP.k=0;$('pk').innerHTML=$('kls').innerHTML;$('pk').value=SP.k;renP()}
+$('pk').onchange=()=>{SP.k=+$('pk').value;SP.c=0;savP();renP()};
+$('pch').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;SP.c=+b.dataset.c;savP();renP()};
+$('ppv').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.p)return;const col=colsP()[SP.c],e=entP(),v=t.value.trim().replace(',','.');
+ e.rows[+t.dataset.i].v[SP.c]=col.t==='t'?t.value:v;e.sent='';t.classList.toggle('bad',!okP(col.t,v));savP();
+ const c=e.rows.filter(r=>r.v[SP.c]!=='').length,T=e.rows.length;$('ppt').textContent=col.l+': '+c+' dari '+T+' santri';$('ppc').textContent=Math.round(c/T*100)+'%';$('ppb').style.width=c/T*100+'%'});
+$('ppv').addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!=='ArrowDown'&&ev.key!=='ArrowUp')return;const t=ev.target;if(!t.dataset.p)return;ev.preventDefault();
+ const n=$('ppv').querySelector(`input[data-i="${+t.dataset.i+(ev.key==='ArrowUp'?-1:1)}"]`);if(n){n.focus();n.select()}});
+$('ppv').addEventListener('click',ev=>{const b=ev.target.closest('[data-pil]');if(!b)return;const r=entP().rows[+b.dataset.i];r.v[SP.c]=r.v[SP.c]===b.dataset.pil?'':b.dataset.pil;entP().sent='';savP();renP()});
+$('pfa').onclick=()=>{const col=colsP()[SP.c],e=entP();let v=prompt('Isi semua yang masih kosong ('+col.l+') dengan:'+(col.t==='g'?' (A–E)':''));if(v===null)return;
+ v=v.trim().replace(',','.');if(col.t==='g')v=v.toUpperCase();if(v===''||!okP(col.t,v))return toast('Isian tidak valid');
+ let n=0;e.rows.forEach(r=>{if(r.v[SP.c]===''){r.v[SP.c]=v;n++}});e.sent='';savP();renP();toast(n+' isian diisi')};
+$('pbk').onclick=async()=>{const e=entP(),cs=colsP();if(!e.rows.some(r=>r.v.some(x=>x!=='')))return toast('Isi data dulu');
+ if(e.rows.some(r=>r.v.some((x,i)=>!okP(cs[i].t,x))))return toast('Masih ada isian merah. Perbaiki dulu.');
+ const b=$('pbk');b.disabled=true;b.textContent='Mengirim…';
+ try{const res=await fetch(API,{method:'POST',body:JSON.stringify({type:'pengurus',key:KEY,kelas:CLASSES[SP.k].k,grup:CLASSES[SP.k].g,ustadz:S.ust,cols:cs.map(c=>c.l),t:cs.map(c=>c.t),rows:e.rows.map((r,i)=>({no:i+1,nama:r.n,v:r.v}))})});
+  const j=await res.json();if(!j.ok)throw new Error(j.error||'gagal');e.sent=new Date().toISOString();savP();toast('✓ Data terkirim')}
+ catch(x){toast('Belum terkirim: '+x.message+'. Coba lagi.')}b.disabled=false;b.textContent='Kirim Data'};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
 </script></body></html>
