@@ -384,13 +384,15 @@ const TITLE_APP=document.title;
 window.addEventListener('message',ev=>{const f=$('rf');if(!f||ev.source!==f.contentWindow||!ev.data||typeof ev.data.raporTitle!=='string')return;document.title=ev.data.raporTitle||TITLE_APP});
 function loadRapor(){const f=$('rf');if(f.dataset.on)return;f.dataset.on=1;
  try{const p=JSON.parse(localStorage.getItem('rapor-v2')||'{}');p.api=API;p.key=KEY;localStorage.setItem('rapor-v2',JSON.stringify(p))}catch(e){}
- const src=$('raporSrc').textContent.replace(/<\\\/script/g,'</script');
+ let src=$('raporSrc').textContent.replace(/<\\\/script/g,'</script');
+ const logo=getComputedStyle(document.documentElement).getPropertyValue('--logo').trim(),hero={who:$('who').textContent,sub:$('sub').textContent};
+ src=src.replace('/*LOGO*/',()=>':root{--logo:'+logo+'}').replace('/*HERO*/',()=>'window.HERO='+JSON.stringify(hero).replace(/</g,'\\u003c')+';');
  f.src=URL.createObjectURL(new Blob([src],{type:'text/html;charset=utf-8'}))}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
 </script><script type="text/plain" id="raporSrc"><!DOCTYPE html>
 <html lang="id">
-<head>
+<head><style>/*LOGO*/</style><script>/*HERO*/<\/script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cetak Rapor Massal</title>
@@ -473,9 +475,9 @@ pre#codeBox{background:var(--bg);border:1px solid var(--line);border-radius:8px;
 body{font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:none;padding:0}
 .hero{background:var(--pri);color:var(--acx);padding:20px 20px 56px;border-radius:0 0 28px 28px}
-.hero h1{font-size:30px;line-height:1.25;margin:6px 0 4px;font-weight:800}
+.hero h1{font-size:30px;margin:6px 0 14px;font-weight:800;line-height:1.2}.hero h1 span{display:block;font-size:20px;font-weight:600;opacity:.9;margin-bottom:2px}.hero .sm{display:inline-block;background:var(--gold);color:#2b2200;padding:6px 16px;border-radius:20px;font-size:16px;font-weight:700}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}.brand b{display:block;font-size:20px;line-height:1.2}.brand small{font-size:15px;opacity:.9}
-.lg{flex:0 0 auto;width:60px;height:60px;border-radius:50%;background:#fff center/100% 100% no-repeat;border:3px solid var(--gold)}
+.lg{flex:0 0 auto;width:60px;height:60px;border-radius:50%;background:#fff var(--logo) no-repeat center;background-size:100% 100%;border:3px solid var(--gold)}
 .card{border-radius:18px;margin:12px;padding:18px}
 .hero+.card{margin-top:-34px;position:relative;box-shadow:0 8px 24px #0002}
 .card h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin:0 0 14px}
@@ -503,7 +505,7 @@ details summary{font-size:18px;min-height:44px;display:flex;align-items:center}
 <body>
 <div class="wrap">
  <div class="ui">
-  <header class="hero"><div class="brand"><div class="lg" id="rlg" role="img" aria-label="Logo Madin Al-Kamal"></div><div><b>Madin Al-Kamal</b><small>Rapor Santri</small></div></div><h1>Cetak Rapor Massal</h1></header>
+  <header class="hero"><div class="brand"><div class="lg" role="img" aria-label="Logo Madin Al-Kamal"></div><div><b>Madin Al-Kamal</b><small>Cetak Rapor Massal</small></div></div><h1><span>Assalamu’alaikum,</span><b id="rwho"></b></h1><div class="sm" id="rsub"></div></header>
 
   <div class="card">
    <h2><span class="n">1</span>Data Master Form</h2>
@@ -1051,7 +1053,7 @@ function dataCheck(){
 }
 
 
-{const lg=document.getElementById('rlg');if(lg&&T.logo)lg.style.backgroundImage='url(data:image/png;base64,'+T.logo+')'}
+{const H=window.HERO||{};document.getElementById('rwho').textContent=H.who||'';const sb=document.getElementById('rsub');sb.textContent=H.sub||'';sb.hidden=!H.sub}
 /* nama file selalu sesuai kelas (PDF memakai judul dokumen sebagai nama file) */
 const TITLE0=document.title;
 const TOP=(()=>{try{return parent!==window?parent.document:null}catch(e){return null}})(), TOPT=TOP?TOP.title:'';
