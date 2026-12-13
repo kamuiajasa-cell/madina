@@ -69,7 +69,10 @@ button:disabled{opacity:.6}
 .nav button.on{color:var(--ac);box-shadow:inset 0 4px 0 var(--ac)}
 .nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 input::-webkit-calendar-picker-indicator{display:none!important}
-.dz{margin:24px 12px 0;padding-top:20px;border-top:2px dashed var(--bd)}
+.acts{display:flex;gap:8px;margin:16px 12px 0}.acts button{min-height:56px}.acts button:not(.p){flex:0 0 auto}
+.dz{margin:72px 12px 0;padding-top:16px;border-top:2px dashed var(--bd)}
+.dz summary{cursor:pointer;color:var(--mut);font-size:16px;font-weight:600;padding:12px 4px;list-style:none;min-height:48px}.dz summary::-webkit-details-marker{display:none}.dz summary::before{content:"▸ "}.dz details[open] summary::before{content:"▾ "}
+.dzn{margin:0 0 14px;color:var(--mut);font-size:15px}
 .dz button{width:100%;background:none;color:var(--bad);border-color:var(--bad);font-size:17px;line-height:1.3}
 tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 .lg{flex:0 0 auto;width:60px;height:60px;border-radius:50%;background:#fff var(--logo) no-repeat center;background-size:100% 100%;border:3px solid var(--gold)}
@@ -122,7 +125,8 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <tbody id="tb" data-box></tbody></table></div>
 <div class="hint" style="margin-top:8px">Nilai 0–100, boleh koma. Enter pindah ke santri berikutnya. Raport muncul setelah Tugas, U. Harian, UTS, UAS terisi. <button class="link" id="add" style="padding:0">+ Tambah santri yang belum ada</button></div>
 
-<div class="dz" id="dz" hidden><button id="del">Hapus isian</button></div>
+<div class="acts" id="act"><button class="p" id="bk">Kirim Nilai</button><button id="xl">Excel</button></div>
+<div class="dz" id="dz" hidden><details><summary>Opsi lainnya</summary><p class="dzn">Tombol di bawah menghapus semua nilai kelas &amp; pelajaran ini dari perangkat.</p><button id="del">Hapus isian</button></details></div>
 </div>
 <div id="vp" hidden style="padding-bottom:150px">
 <div class="card pick"><label for="pk"><span class="n">1</span>Pilih kelas</label><select id="pk"></select></div>
@@ -132,6 +136,13 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <div class="fab" id="actp"><button class="p" id="pbk">Kirim Data</button></div>
 </div>
 <div id="vm" hidden>
+<div class="card panel on" id="pcek" hidden>
+<h3>Cek Kelengkapan Rapor</h3>
+<div class="hint" style="margin:0 0 14px">Menampilkan data yang masih kurang di Master Form. Ketuk nama kelas untuk rinciannya.</div>
+<div class="btns"><button type="button" id="cekb" class="p">Periksa sekarang</button></div>
+<div class="hint xst" id="cekst"></div>
+<div id="cekl"></div>
+</div>
 <div class="card panel on" id="pimp" hidden>
 <h3>Impor Excel Daftar Nilai</h3>
 <div class="hint" style="margin:0 0 14px"><b>Cara pakai:</b><ol><li>Tekan <b>Pilih file Excel</b></li><li>Periksa ringkasan kelas di bawahnya</li><li>Tekan <b>Isi yang kosong</b> (aman, hanya mengisi yang belum ada) atau <b>Isi semua</b> (menimpa nilai yang sama)</li></ol>Pelajaran baru otomatis ikut ditambahkan ke tab PELAJARAN.</div>
@@ -154,7 +165,6 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 
 
 </div>
-<div class="fab" id="act"><button class="p" id="bk">Kirim Nilai</button><button id="xl">Excel</button></div>
 <nav class="nav"><button class="on" data-t="vn"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Nilai</button><button data-t="vr" hidden><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/></svg>Rapor</button><button data-t="vm"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button></nav>
 </div>
 <iframe id="rf" title="Cetak Rapor Massal" hidden style="position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:calc(66px + env(safe-area-inset-bottom,0px));width:100%;height:calc(100% - 66px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));border:0;background:var(--bg);z-index:5"></iframe>
@@ -341,7 +351,7 @@ function start(c,nm){
  if(!CLASSES[S.kid])S.kid=0;
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th;
  $('who').textContent=nm;$('who2').textContent=nm;tab('vn');$('ob').hidden=true;$('app').hidden=false;
- buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=c.role!=='pengurus';if(c.role==='pengurus')initP()}
+ buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=$('pcek').hidden=c.role!=='pengurus';if(c.role==='pengurus')initP()}
 $('of').onsubmit=async ev=>{ev.preventDefault();
  const k=$('ik').value.trim(),n=$('in').value.trim().replace(/\s+/g,' '),er=$('oe'),b=$('ib');er.textContent='';
  if(!k){$('ik').focus();er.textContent='Mohon isi kode akses.';return}
@@ -366,12 +376,23 @@ async function boot(){
 let SP={d:{},k:0,c:0};const PK=()=>'madinP-'+CFG.id,savP=()=>{try{localStorage.setItem(PK(),JSON.stringify(SP))}catch(e){}};
 const GP=[['Hafalan','h'],['Tes Baca','b'],['Kepribadian','k'],['Catatan','c'],['Absensi','a']];
 function colsP(k=SP.k){const c=CLASSES[k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
- return[].concat([(p.h||[])[0]||{n:'-'}].map(x=>({g:'h',l:x.n||'-',t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
+ return[].concat(((p.h||[]).length?p.h:[{n:'-'}]).map(x=>({g:'h',l:x.n||'-',t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
 /* tes baca: selalu ada Al-Qur'an dan kitab */
-function tesBaca(p){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);if(!b.some(q))b.unshift({n:"Al Qur'an"});if(!b.some(x=>!q(x)))b.push({n:'Kitab'});return b}
-/* pindahkan isian lama ke susunan kolom sekarang berdasarkan nama kolom */
-function pas(e,k){const L=colsP(k).map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(p.h),...B,...T],[L[0],...B,...T]];
- e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|'))r.v=L.map(l=>{const q=src.indexOf(l);return q<0||r.v[q]==null?'':r.v[q]})});e.l=L}
+function tesBaca(p){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
+ if(!b.length)return[{n:"Al Qur'an"},{n:'Kitab'}];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
+/* cocokkan kolom nilai lama ke nama hafalan/tes baca sekarang: nama sama dulu, sisanya (diganti nama) menurut urutan */
+function cocok(lama,h,b){const n=x=>String(x).trim().toLowerCase(),nb=Math.max(0,Math.min(Math.max(b.length,2),lama.length-1)),nh=lama.length-nb,pakai=new Set();
+ const hasil=[h,b].map(baru=>baru.map(x=>{const q=lama.findIndex((y,i)=>!pakai.has(i)&&n(y)===n(x));if(q>=0)pakai.add(q);return q}));
+ hasil.forEach((r,g)=>{const sisaL=lama.map((_,i)=>i).filter(i=>(g?i>=nh:i<nh)&&!pakai.has(i)),sisaB=r.map((q,i)=>q<0?i:-1).filter(i=>i>=0);
+  if(sisaL.length===sisaB.length)sisaB.forEach((i,j)=>{r[i]=sisaL[j];pakai.add(sisaL[j])})});
+ return{h:hasil[0],b:hasil[1]}}
+/* untuk setiap kolom sekarang, cari posisinya di susunan kolom lama (-1 = tidak ada) */
+function petaKolom(src,cs){const ekor=['kelakuan','kerajinan','kerapian','catatan wali kelas','sakit','izin','alpa'],low=x=>String(x).toLowerCase();
+ const num=src.map((l,i)=>i).filter(i=>!ekor.includes(low(src[i]))),lab=g=>cs.filter(c=>c.g===g).map(c=>c.l),m=cocok(num.map(i=>src[i]),lab('h'),lab('b'));
+ let ih=0,ib=0;return cs.map(c=>{if(c.g==='h'||c.g==='b'){const q=c.g==='h'?m.h[ih++]:m.b[ib++];return q<0?-1:num[q]}return src.findIndex(x=>low(x)===low(c.l))})}
+/* pindahkan isian lama ke susunan kolom sekarang */
+function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(p.h),...B,...T],[L[0],...B,...T]];
+ e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});e.l=L}
 function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
  pas(e,SP.k);e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
 const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
@@ -427,8 +448,9 @@ function parseNilai(sheets){const sec=[],guru={};
  return{sec,guru}}
 /* cocokkan kolom Excel ke kolom pengurus (tes baca / hafalan) */
 function colPeng(h,cs){const n=nz(h),f=(g,t)=>cs.findIndex(c=>c.g===g&&(!t||t(nz(c.l))));
- if(n==='qquran')return f('b',l=>l.includes('qur'));
- if(n==='qkutub'){const i=f('b',l=>l.includes('kutub'));return i>=0?i:f('b',l=>!l.includes('qur'))}
+ const bs=cs.map((c,i)=>c.g==='b'?i:-1).filter(i=>i>=0),qi=f('b',l=>l.includes('qur')),q=qi>=0?qi:bs[0];
+ if(n==='qquran')return q==null?-1:q;
+ if(n==='qkutub'){const i=f('b',l=>l.includes('kutub'));if(i>=0)return i;const x=bs.find(i=>i!==q);return x==null?-1:x}
  if(n.startsWith('muhafad'))return f('h');
  return cs.findIndex(c=>(c.g==='h'||c.g==='b')&&nz(c.l)===n)}
 function susun(data){const out={},skip=new Set();
@@ -495,7 +517,7 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
    if(!Object.keys(o.p).length)continue;
    const cs=colsP(i),old=P.filter(x=>nz(x.kelas)===nz(c.k)).pop(),d=old?js(old.data):{cols:[],rows:[]},lok=(SP.d[c.k]||{}).rows||[];if(SP.d[c.k])pas(SP.d[c.k],i);let n=0;
    const rows=gabung(c.names,(d.rows||[]).map(r=>r.nama),lok.map(r=>r.n),o.baru).map(nm=>{const a=(d.rows||[]).find(r=>nz(r.nama)===nz(nm)),b=lok.find(r=>nz(r.n)===nz(nm));
-    const v=cs.map((col,k)=>{let q=(d.cols||[]).findIndex(h=>nz(h)===nz(col.l));if(q<0&&col.g==='h'&&(d.cols||[]).length&&(d.t||[])[0]==='n')q=0;let val=a&&q>=0&&a.v[q]!=null?String(a.v[q]):'';
+    const peta=petaKolom(d.cols||[],cs);const v=cs.map((col,k)=>{const q=peta[k];let val=a&&q>=0&&a.v[q]!=null?String(a.v[q]):'';
      if(val==='')val=(b&&b.v[k])||'';const x=(o.p[col.l]||{})[nm];
      if(x!=null&&(timpa||val==='')&&val!==String(x)){val=String(x);n++}return val});return{n:nm,v}});
    if(!n)continue;
@@ -506,6 +528,43 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
  catch(e){st.textContent=`Berhenti: ${e.message}. ${done} kiriman sudah tersimpan.${pelMsg}`}
  btn.forEach(b=>b.disabled=false)}
 $('xk').onclick=()=>imporKirim(false);$('xa').onclick=()=>imporKirim(true);
+
+/* ===== Cek kelengkapan (pengurus) ===== */
+function cekData(db){
+ const t=x=>String(x==null?'':x).trim(),n=x=>t(x).toLowerCase().replace(/\s+/g,' ');
+ const obj=a=>a&&a.length?a.slice(1).map(r=>Object.fromEntries(a[0].map((h,i)=>[n(h),r[i]]))):[],js=v=>{try{return typeof v==='string'?JSON.parse(v):v}catch(e){return null}};
+ const kelas=new Map();obj(db.KELAS).forEach(o=>{const k=n(o.kelas);if(!k||!t(o['nama santri']))return;if(!kelas.has(k))kelas.set(k,{k:t(o.kelas),s:[]});kelas.get(k).s.push(o)});
+ const W=obj(db['WALI KELAS']),P=obj(db.PELAJARAN),G=obj(db._DATA),U=obj(db._DATA_PENGURUS);
+ return[...kelas].map(([k,c])=>{const a=[],tambah=(judul,isi)=>a.push({judul,isi:isi||''}),T=c.s.length,nama=c.s.map(o=>t(o['nama santri']));
+  const arab=c.s.filter(o=>!t(o['nama arab'])).length;if(arab)tambah('Nama Arab santri kosong',arab+' dari '+T+' santri');
+  const w=W.find(o=>n(o.kelas)===k)||{};if(!t(w['wali kelas']))tambah('Wali kelas belum diisi');if(!t(w['kelas arab']))tambah('Kelas Arab belum diisi');
+  const pel=P.filter(o=>n(o.kelas)===k&&t(o['nama indonesia']));
+  if(!pel.length)tambah('Daftar pelajaran belum ada di tab PELAJARAN');
+  const pa=pel.filter(o=>!t(o['nama arab'])).length;if(pa)tambah('Nama Arab pelajaran kosong',pa+' pelajaran');
+  if(pel.some(o=>n(o.bagian).includes('hafal')&&t(o['nama indonesia'])==='-'))tambah('Nama hafalan masih "-"');
+  pel.filter(o=>n(o.bagian).includes('tulis')).forEach(o=>{const m=t(o['nama indonesia']),d=G.filter(x=>{const p=t(x.key).split('|');return n(x.kelas||p[0])===k&&n(x.mapel||p[1])===n(m)}).pop(),r=d&&js(d.data);
+   if(!r)return tambah(m+': nilai belum dikirim');
+   const isi=new Map(r.map(x=>[n(x.nama),t(x.r)])),ks=nama.filter(x=>!isi.get(n(x))),rd=nama.filter(x=>isi.get(n(x))&&+isi.get(n(x))<50),u=t(d.ustadz)?' ('+t(d.ustadz)+')':'';
+   if(ks.length)tambah(m+u+': nilai kosong',ks.join(', '));if(rd.length)tambah(m+u+': nilai di bawah 50, cek',rd.join(', '))});
+  const du=U.filter(x=>n(x.kelas)===k).pop(),d=du&&js(du.data);
+  if(!d||!d.cols)tambah('Data pengurus belum dikirim (hafalan, tes baca, kepribadian)');
+  else{const baris=new Map((d.rows||[]).map(r=>[n(r.nama),r.v||[]])),i=CLASSES.findIndex(x=>n(x.k)===k);
+   const cs=i>=0?colsP(i):d.cols.map((l,j)=>({l,t:(d.t||[])[j]})),peta=i>=0?petaKolom(d.cols,cs):cs.map((_,j)=>j);
+   cs.forEach((col,j)=>{if(col.t!=='n'&&col.t!=='g'&&col.t!=='t')return;const q=peta[j],label=col.l==='-'?'Hafalan':col.l;
+    const ks=nama.filter(x=>q<0||!t((baris.get(n(x))||[])[q]));
+    if(ks.length)tambah(label+' kosong',ks.length===T?'semua santri':ks.length>15?ks.length+' dari '+T+' santri':ks.join(', '));
+    if(col.t==='n'&&q>=0){const rd=nama.filter(x=>{const v=t((baris.get(n(x))||[])[q]);return v&&+v.replace(',','.')<50});if(rd.length)tambah(label+': nilai di bawah 50, cek',rd.join(', '))}})}
+  return{k:c.k,a}})}
+let CEK=[];
+$('cekb').onclick=async()=>{const b=$('cekb'),st=$('cekst');b.disabled=true;st.textContent='Membaca Master Form…';
+ try{const j=await(await fetch(API+'?aksi=rapor_data&key='+encodeURIComponent(KEY))).json(),db=j.sheets||j.data;
+  if(j.ok===false||!db||!db.KELAS)throw new Error(j.error||'data tidak bisa dibaca');
+  CEK=cekData(db);const ok=CEK.filter(x=>!x.a.length).length;st.textContent=`${ok} dari ${CEK.length} kelas lengkap · diperiksa ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`;
+  $('cekl').innerHTML=CEK.map((c,i)=>c.a.length?`<details class="xc"><summary style="min-height:40px;font-weight:700">${esc(c.k)} · ${c.a.length} kekurangan</summary>${c.a.map(x=>`<p style="margin:8px 0"><b>${esc(x.judul)}</b><br>${esc(x.isi)}</p>`).join('')}<div class="btns"><button type="button" data-salin="${i}">Salin untuk WhatsApp</button></div></details>`:`<div class="xc">✓ ${esc(c.k)} lengkap</div>`).join('')}
+ catch(e){st.textContent='Gagal memeriksa: '+e.message}b.disabled=false};
+$('cekl').onclick=async ev=>{const b=ev.target.closest('[data-salin]');if(!b)return;const c=CEK[+b.dataset.salin];
+ const teks=`*Kekurangan data rapor ${c.k}*\n`+c.a.map(x=>'- '+x.judul+(x.isi?': '+x.isi:'')).join('\n');
+ try{await navigator.clipboard.writeText(teks);toast('Tersalin')}catch(e){prompt('Salin teks ini:',teks)}};
 
 /* ===== Cetak rapor massal: tab "Rapor" di navbar (khusus pengurus) ===== */
 const TITLE_APP=document.title;
@@ -940,6 +999,12 @@ function semAr(S){
   if(b.includes('genap')) return 'الزوجيّ';
   return S.semesterAr||'';
 }
+/* cocokkan kolom nilai lama ke nama hafalan/tes baca sekarang: nama sama dulu, sisanya (diganti nama) menurut urutan */
+function cocok(lama,h,b){const n=x=>String(x).trim().toLowerCase(),nb=Math.max(0,Math.min(Math.max(b.length,2),lama.length-1)),nh=lama.length-nb,pakai=new Set();
+ const hasil=[h,b].map(baru=>baru.map(x=>{const q=lama.findIndex((y,i)=>!pakai.has(i)&&n(y)===n(x));if(q>=0)pakai.add(q);return q}));
+ hasil.forEach((r,g)=>{const sisaL=lama.map((_,i)=>i).filter(i=>(g?i>=nh:i<nh)&&!pakai.has(i)),sisaB=r.map((q,i)=>q<0?i:-1).filter(i=>i>=0);
+  if(sisaL.length===sisaB.length)sisaB.forEach((i,j)=>{r[i]=sisaL[j];pakai.add(sisaL[j])})});
+ return{h:hasil[0],b:hasil[1]}}
 const secOf=b=>{const x=norm(b); return x.includes('tulis')?0:x.includes('hafal')?1:x.includes('baca')?2:-1};
 
 function buildClassTemplate(secs){
@@ -1059,12 +1124,17 @@ function chooseClass(k){
   CLS=buildClassTemplate(secs);
   // ---- santri
   const gset=new Set(c.students.map(s=>norm(s.nama)));
+  // posisi kolom data pengurus untuk tiap baris hafalan & tes baca
+  const kolom=new Map();
+  if(peng){ const num=peng.cols.map((_,i)=>i).filter(i=>peng.t[i]==='n');
+    const m2=cocok(num.map(i=>peng.cols[i]),secs[1].map(x=>x.indo),secs[2].map(x=>x.indo));
+    [1,2].forEach(s=>secs[s].forEach((it,j)=>{ const q=(s===1?m2.h:m2.b)[j]; kolom.set(it,q<0?-1:num[q]); })); }
   STU=c.students.map((st,i)=>{
     const nk=norm(st.nama);
     const vals=ITEMS.map(it=>{
       let x=null; const gm=guru.get(norm(it.indo));
       if(gm){ const r=gm.rows.get(nk); if(r&&r.r!=null) x=r.r/10; }
-      if(x==null&&peng){ let ci=peng.cols.findIndex(n=>norm(n)===norm(it.indo)); if(ci<0&&secOf(it.bagian)===1&&peng.t[0]==='n') ci=0; if(ci>=0){ const pr=peng.rows.get(nk); const v=pr?num(pr.v[ci]):null; if(v!=null) x=v/10; } }
+      if(x==null&&peng){ const ci=kolom.has(it)?kolom.get(it):peng.cols.findIndex(n=>norm(n)===norm(it.indo)); if(ci>=0){ const pr=peng.rows.get(nk); const v=pr?num(pr.v[ci]):null; if(v!=null) x=v/10; } }
       return x?x:null;
     });
     const o={no:i+1,nama:st.arab||st.nama,namaIndo:st.nama,induk:st.induk,vals,p:{38:'',39:'',40:''},catatan:'',abs:{s:0,i:0,a:0},hasPeng:false};
