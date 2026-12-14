@@ -438,6 +438,10 @@ $('pbk').onclick=async()=>{const e=entP(),cs=colsP();if(!e.rows.some(r=>r.v.some
 
 /* ===== Impor Excel Daftar Nilai (pengurus) ===== */
 const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
+/* kunci NAMA SANTRI: apostrof/kutip diabaikan, tapi spasi di dalam nama tetap dihitung, jadi "Khoirun Nisa'" dan "Khoirunnisa" tetap dua orang */
+const nk=s=>String(s==null?'':s).toLowerCase().replace(/['\u2019\u2018`\u00b4"\u201c\u201d]/g,'').replace(/\s+/g,' ').replace(/^[\s.,;:]+|[\s.,;:]+$/g,'');
+/* cari nama: cocok persis (nk) dulu; cadangan longgar (nz) hanya untuk nama yang belum punya pasangan persis di daftar kn */
+const cariN=(a,g,nm,kn)=>a.find(x=>nk(g(x))===nk(nm))||a.find(x=>!(kn&&kn.has(nk(g(x))))&&nz(g(x))===nz(nm));
 const ALIAS={kakhyar:'kifayatulakhyar',ufiqih:'ushulfiqh',qlughoh:'qowaidullughoh',qowaidlughoh:'qowaidullughoh',qfiqih:'qowaidulfiqih',hadits:'hadist',fiqih:'fiqh',akhlak:'akhlaq'};
 const mz=s=>ALIAS[nz(s)]||nz(s);
 function parseNilai(sheets){const sec=[],guru={};
@@ -464,9 +468,11 @@ function susun(data){const out={},skip=new Set();
   if(ci<0){skip.add('Kelas "'+s.k+'" belum ada di aplikasi');return}
   if(!s.rows.some(r=>Object.keys(r.v).length))return;
   const c=CLASSES[ci],cs=colsP(ci),o=out[ci]=out[ci]||{m:{},p:{},baru:[],mb:[]};
+  const prs=new Set(s.rows.flatMap(r=>c.names.filter(n=>nk(n)===nk(r.n)))),used=new Set();
   s.rows.forEach(r=>{if(!Object.keys(r.v).length)return;
-   let nm=c.names.find(n=>nz(n)===nz(r.n))||o.baru.find(n=>nz(n)===nz(r.n));
-   if(!nm){nm=r.n;o.baru.push(nm)}
+   const ktm=(l,k)=>l.find(n=>nk(n)===k),kk=nk(r.n);
+   let nm=ktm(c.names,kk)||ktm(o.baru,kk)||[c.names,o.baru].map(l=>l.find(n=>!prs.has(n)&&!used.has(n)&&nz(n)===nz(r.n))).find(Boolean);
+   if(!nm){nm=r.n;o.baru.push(nm)}used.add(nm);
    for(const [h,x] of Object.entries(r.v)){if(/^(jumlah|total|rata|ratarata|rank|ranking|peringkat|ket|keterangan)$/.test(nz(h)))continue;
     let mp=mapelOf(c).find(m=>mz(m)===mz(h));
     const j=mp?-1:colPeng(h,cs);
@@ -474,7 +480,7 @@ function susun(data){const out={},skip=new Set();
     if(!mp){mp=semua.find(m=>mz(m)===mz(h))||h.trim();if(!o.mb.includes(mp))o.mb.push(mp)}
     const t=o.m[mp]=o.m[mp]||{u:data.guru[nz(s.k)+'|'+mz(mp)]||'',v:{}};if(t.v[nm]==null)t.v[nm]=x}})});
  return{out,skip:[...skip]}}
-const gabung=(...l)=>l.flat().filter((x,i,a)=>x&&a.findIndex(y=>nz(y)===nz(x))===i);
+const gabung=(...l)=>l.flat().filter((x,i,a)=>x&&a.findIndex(y=>nk(y)===nk(x))===i);
 let IMP=null;
 $('xf').onchange=async()=>{const f=$('xf').files[0];if(!f)return;IMP=null;$('xgo').hidden=true;$('xst').textContent='';$('xfn').hidden=false;$('xfn').textContent='📄 '+f.name;$('xinfo').textContent='Membaca file…';
  try{if(!window.XLSX)throw new Error('Butuh internet, lalu muat ulang halaman');
@@ -513,14 +519,16 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
     const old=G.filter(x=>{const p=String(x.key||'').split('|');return nz(x.kelas||p[0])===nz(c.k)&&nz(x.mapel||p[1])===nz(mp)}).pop();
     const lama=old?js(old.data):[];let n=0;
     const names=gabung(c.names,lama.map(r=>r.nama),o.baru);
-    const rows=names.map((nm,k)=>{const l=lama.find(r=>nz(r.nama)===nz(nm))||{};let r=l.r==null?'':l.r;const x=t.v[nm];
+    const kn=new Set(names.map(nk));
+    const rows=names.map((nm,k)=>{const l=cariN(lama,r=>r.nama,nm,kn)||{};let r=l.r==null?'':l.r;const x=t.v[nm];
      if(x!=null&&(timpa||r==='')&&r!==x){r=x;n++}return{no:k+1,nama:nm,g:l.g||Array(10).fill(''),r}});
     if(!n)continue;
     st.textContent=`Mengirim ${c.k} · ${mp}…`;
     await kirim({key:KEY,kelas:c.k,grup:c.g,mapel:mp,ustadz:(!timpa&&old&&old.ustadz)||t.u||(old&&old.ustadz)||S.ust,rows});done++;if(o.mb.includes(mp))(EXTRA[i]=EXTRA[i]||[]).push(mp)}
    if(!Object.keys(o.p).length)continue;
    const cs=colsP(i),old=P.filter(x=>nz(x.kelas)===nz(c.k)).pop(),d=old?js(old.data):{cols:[],rows:[]},lok=(SP.d[c.k]||{}).rows||[];if(SP.d[c.k])pas(SP.d[c.k],i);let n=0;
-   const rows=gabung(c.names,(d.rows||[]).map(r=>r.nama),lok.map(r=>r.n),o.baru).map(nm=>{const a=(d.rows||[]).find(r=>nz(r.nama)===nz(nm)),b=lok.find(r=>nz(r.n)===nz(nm));
+   const nms=gabung(c.names,(d.rows||[]).map(r=>r.nama),lok.map(r=>r.n),o.baru),kn=new Set(nms.map(nk));
+   const rows=nms.map(nm=>{const a=cariN(d.rows||[],r=>r.nama,nm,kn),b=cariN(lok,r=>r.n,nm,kn);
     const peta=petaKolom(d.cols||[],cs);const v=cs.map((col,k)=>{const q=peta[k];let val=a&&q>=0&&a.v[q]!=null?String(a.v[q]):'';
      if(val==='')val=(b&&b.v[k])||'';const x=(o.p[col.l]||{})[nm];
      if(x!=null&&(timpa||val==='')&&val!==String(x)){val=String(x);n++}return val});return{n:nm,v}});
