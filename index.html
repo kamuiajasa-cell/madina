@@ -205,7 +205,11 @@ const MP={
  MANPK3:["Hadist","Shorof","Nahwu","Tafsir","Fiqh","Qowaidul Lughoh"],
  ULYA:["Fiqh","Shorof","Akhlaq","Fiqh Praktek","Nahwu","Tajwid"]
 };
+/* daftar pelajaran: utamakan tab PELAJARAN (CFG.pel[kelas].m dari server); bila kosong/belum ada, pakai daftar bawaan MP */
+function mapelServer(c){const p=((CFG&&CFG.pel)||{})[c.k],m=p&&(p.m||p.mapel);if(!Array.isArray(m))return[];
+ const l=[];m.forEach(x=>{x=String(x&&typeof x==='object'?(x.n||x.nama||x.indo||''):x||'').trim();if(x&&x!=='-'&&!l.some(y=>y.toLowerCase()===x.toLowerCase()))l.push(x)});return l}
 function mapelOf(c){if(!c)return[];
+ const sv=mapelServer(c);if(sv.length)return sv;
  const t=((c.k||'')+' '+(c.g||'')).toUpperCase(),dg=((c.k||'').match(/[1-3]/)||(c.g||'').match(/[1-3]/)||[''])[0];
  if(t.includes('ULYA'))return MP.ULYA;
  if(t.includes('MANPK'))return MP['MANPK'+dg]||[];
@@ -454,7 +458,7 @@ function colPeng(h,cs){const n=nz(h),f=(g,t)=>cs.findIndex(c=>c.g===g&&(!t||t(nz
  if(n.startsWith('muhafad'))return f('h');
  return cs.findIndex(c=>(c.g==='h'||c.g==='b')&&nz(c.l)===n)}
 function susun(data){const out={},skip=new Set();
- const semua=Object.values(MP).flat();
+ const semua=Object.values(MP).flat().concat(CLASSES.flatMap(mapelServer));
  data.sec.forEach(s=>{if(!s.rows.length)return;
   const ci=CLASSES.findIndex(c=>nz(c.k)===nz(s.k));
   if(ci<0){skip.add('Kelas "'+s.k+'" belum ada di aplikasi');return}
