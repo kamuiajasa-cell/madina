@@ -1066,6 +1066,12 @@ function buildClassTemplate(secs){
   [['L50','رئيس المدرسة الدينية'],['L51','بالمعهد الإسلامي العصري «الكمال»']].forEach(([c,t])=>{ const sp=spanOf(trOf(c),c); if(sp) sp.textContent=t; });
   // identitas santri (nama, kelas, tahun ajaran, no. induk): dua baris dicetak tebal
   { const tk=trOf('K13'); [trOf('K11'),tk].forEach(tr=>tr&&tr.querySelectorAll('td').forEach(td=>{td.style.fontWeight='700'})); }
+  // nama & kelas yang panjang dipecah menjadi dua baris
+  ['K11','F11'].forEach(c=>{ const sp=spanOf(trOf('K11'),c); if(sp){ sp.setAttribute('data-fit','1'); sp.setAttribute('data-wrap','1'); } });
+  // kotak kelas dilebarkan sampai garis tepi tabel, baris nama & kelas ditinggikan agar muat dua baris
+  { const tr=trOf('K11'), e=tr.querySelector('td[data-c="E11"]'), f=tr.querySelector('td[data-c="F11"]');
+    if(e&&f){ f.style.borderLeft=e.style.borderLeft; f.setAttribute('colspan','4'); e.remove(); }
+    tr.style.height='38px'; tr.querySelectorAll('.c').forEach(d=>{d.style.height='37px'}); }
   // blok kepala madrasah: dari «حرر في» sampai nama dicetak tebal
   ['L48','L50','L51','L54'].forEach(c=>{ const sp=spanOf(trOf(c),c); if(sp) sp.closest('td').style.fontWeight='700'; });
   ['L50','L51','L54'].forEach(c=>{ const sp=spanOf(trOf(c),c); if(sp) sp.setAttribute('data-fit','1'); });
@@ -1260,9 +1266,21 @@ function pvBind(idx){ if(pvI>=idx.length)pvI=Math.max(0,idx.length-1);
 function goTo(i){ if(!selected.has(i)){selected.add(i);const c=$('studs').querySelector(`input[data-i="${i}"]`);if(c)c.checked=true;render()}
   const idx=[...selected].sort((a,b)=>a-b);pvI=Math.max(0,idx.indexOf(i));pvApply(idx);
   const el=$('pg-'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function duaBaris(sp){
+  Object.assign(sp.style,{whiteSpace:'',width:'',lineHeight:'',textAlign:''});
+  const max=sp.closest('td').clientWidth-6;
+  if(max<=0||sp.offsetWidth<=max) return;            // muat satu baris: biarkan
+  Object.assign(sp.style,{whiteSpace:'normal',width:max+'px',lineHeight:'1.1',textAlign:'right',flex:'none'});
+  let f=Math.min(parseFloat(getComputedStyle(sp).fontSize),15);   // 15px kira-kira 11pt, agar dua baris tidak menabrak garis
+  sp.style.fontSize=f+'px';
+  while(f>13&&(sp.offsetHeight>f*1.1*2+2||sp.scrollWidth>max+1)){ f-=0.5; sp.style.fontSize=f+'px'; }
+}
+if(document.fonts){ document.fonts.ready.then(()=>shrinkFit()); document.fonts.addEventListener('loadingdone',()=>shrinkFit()); }
+{ const pv=document.getElementById('preview'); if(pv&&window.ResizeObserver) new ResizeObserver(()=>requestAnimationFrame(shrinkFit)).observe(pv); }
 function shrinkFit(){
   document.querySelectorAll('.c span[data-fit]').forEach(sp=>{
     sp.style.fontSize='';
+    if(sp.hasAttribute('data-wrap')){ duaBaris(sp); return; }
     const td=sp.closest('td'); const max=td.getBoundingClientRect().width-5;
     const base=parseFloat(getComputedStyle(sp).fontSize);
     for(let i=0;i<4;i++){
