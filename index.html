@@ -379,8 +379,16 @@ async function boot(){
 /* ===== Halaman pengurus: hafalan, tes baca, kepribadian, catatan & absensi ===== */
 let SP={d:{},k:0,c:0};const PK=()=>'madinP-'+CFG.id,savP=()=>{try{localStorage.setItem(PK(),JSON.stringify(SP))}catch(e){}};
 const GP=[['Hafalan','h'],['Tes Baca','b'],['Kepribadian','k'],['Catatan','c'],['Absensi','a']];
+/* tes praktek: bila tab PELAJARAN (kolom bagian) berisi TES PRAKTEK untuk kelas itu, kolom hafalan diganti tes praktek */
+function prakP(p){p=p||{};const a=p.p||p.prak||p.praktek,
+ nm=x=>x&&typeof x==='object'?String(x.n||x.nama||x.indo||'').trim():String(x==null?'':x).trim(),
+ ok=x=>x&&typeof x==='object'&&/prak/i.test(String(x.bagian||x.sec||''));
+ const l=Array.isArray(a)?a:[].concat(p.m||p.mapel||[],p.h||[],p.b||[]).filter(ok),r=[];
+ l.forEach(x=>{const n=nm(x);if(n&&n!=='-'&&!r.some(y=>y.n.toLowerCase()===n.toLowerCase()))r.push({n})});return r}
+const hafP=p=>{p=p||{};const r=prakP(p);return r.length?r:(p.h||[])};
+const isPrak=k=>!!CLASSES[k]&&prakP((CFG.pel||{})[CLASSES[k].k]).length>0;
 function colsP(k=SP.k){const c=CLASSES[k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
- return[].concat(((p.h||[]).length?p.h:[{n:'-'}]).map(x=>({g:'h',l:x.n||'-',t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
+ return[].concat((hafP(p).length?hafP(p):[{n:'-'}]).map(x=>({g:'h',l:x.n||'-',t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
 /* tes baca: selalu ada Al-Qur'an dan kitab */
 function tesBaca(p){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
  if(!b.length)return[{n:"Al Qur'an"},{n:'Kitab'}];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
@@ -395,15 +403,16 @@ function petaKolom(src,cs){const ekor=['kelakuan','kerajinan','kerapian','catata
  const num=src.map((l,i)=>i).filter(i=>!ekor.includes(low(src[i]))),lab=g=>cs.filter(c=>c.g===g).map(c=>c.l),m=cocok(num.map(i=>src[i]),lab('h'),lab('b'));
  let ih=0,ib=0;return cs.map(c=>{if(c.g==='h'||c.g==='b'){const q=c.g==='h'?m.h[ih++]:m.b[ib++];return q<0?-1:num[q]}return src.findIndex(x=>low(x)===low(c.l))})}
 /* pindahkan isian lama ke susunan kolom sekarang */
-function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(p.h),...B,...T],[L[0],...B,...T]];
- e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});e.l=L}
+function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(hafP(p)),...B,...T],[L[0],...B,...T]],pk=isPrak(k);
+ e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});
+ if(!!e.pk!==pk)e.rows.forEach(r=>cs.forEach((c,i)=>{if(c.g==='h')r.v[i]=''}));e.pk=pk;e.l=L}
 function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
  pas(e,SP.k);e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
 const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
 function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs[SP.c],T=e.rows.length,cnt=i=>e.rows.filter(r=>r.v[i]!=='').length;
  const gs=GP.filter(([,g])=>cs.some(c=>c.g===g)),ids=g=>cs.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
  const chip=(on,ok,i,t,sm)=>`<button class="chip${on?' on':''}${ok?' ok':''}" data-c="${i}">${esc(t)}<small>${ok?'✓ ':''}${sm}</small></button>`;
- let h=`<div class="cr g5" style="grid-template-columns:repeat(${gs.length},1fr)">`+gs.map(([n,g])=>{const a=ids(g),d=a.filter(i=>cnt(i)===T).length;return chip(col.g===g,d===a.length,a[0],n,d+'/'+a.length)}).join('')+'</div>';
+ let h=`<div class="cr g5" style="grid-template-columns:repeat(${gs.length},1fr)">`+gs.map(([n0,g])=>{const n=g==='h'&&isPrak(SP.k)?'Tes Praktek':n0,a=ids(g),d=a.filter(i=>cnt(i)===T).length;return chip(col.g===g,d===a.length,a[0],n,d+'/'+a.length)}).join('')+'</div>';
  const sub=ids(col.g);if(sub.length>1)h+=`<div class="cr sub tx" style="grid-template-columns:repeat(${Math.min(sub.length,3)},1fr)">`+sub.map(i=>chip(i===SP.c,cnt(i)===T,i,cs[i].l,cnt(i)+'/'+T)).join('')+'</div>';
  $('pch').innerHTML=h;
  if(!cs.some(c=>c.g==='h'||c.g==='b'))h='';
@@ -1127,18 +1136,20 @@ function chooseClass(k){
   // hafalan dari data pengurus: kolom pertama (bernama "-" bila nama kitab belum diisi) selalu tampil di bagian HAFALAN
   if(peng&&peng.cols.length&&peng.t[0]==='n'){
     const hc=peng.cols[0], nh=norm(hc);
-    if(!list.some(it=>secOf(it.bagian)===1)){
+    if(!list.some(it=>secOf(it.bagian)===1)&&!list.some(it=>norm(it.bagian).includes('prak'))){
       const dup=list.findIndex(it=>!it.bagian&&norm(it.indo)===nh);
       if(dup>=0) list.splice(dup,1);
       list.push({bagian:'HAFALAN',bagianAr:'المحافظة',indo:hc||'-',arab:''});
     }
   }
-  const order=[], secs=[[],[],[]];
-  list.forEach(it=>{
-    let s=secOf(it.bagian);
-    if(s<0){ const nb=norm(it.bagian); let i=order.indexOf(nb); if(i<0){order.push(nb); i=order.length-1;} s=Math.min(i,2); }
-    secs[s].push(it);
-  });
+  const secs=[[],[],[]], lain=[];
+  list.forEach(it=>{ const s=secOf(it.bagian); if(s>=0) secs[s].push(it); else lain.push(it); });
+  // bagian selain TES TULIS / HAFALAN / TES BACA (mis. TES PRAKTEK): tidak boleh masuk tes tulis.
+  // Tanpa nama bagian -> bagian pertama (perilaku lama). Bernama -> slot yang masih kosong, slot ketiga (tempat tes baca) lebih dulu.
+  { const grp=[];
+    lain.forEach(it=>{ const nb=norm(it.bagian); if(!nb){ secs[0].push(it); return; }
+      let g=grp.find(x=>x.nb===nb); if(!g){ g={nb,items:[]}; grp.push(g); } g.items.push(it); });
+    grp.forEach(g=>{ const s=[2,1,0].find(i=>!secs[i].length); if(s==null){ secs[0].push(...g.items); notes.push(['Tab PELAJARAN','bagian “'+g.items[0].bagian+'” melebihi 3 bagian yang muat di rapor, jadi digabung ke bagian pertama. Rapor hanya memuat 3 bagian.']); } else secs[s].push(...g.items); }); }
   ITEMS=secs.flat(); ITEMS.forEach((it,i)=>it.g=i);
   CLS=buildClassTemplate(secs);
   // ---- santri
@@ -1146,8 +1157,10 @@ function chooseClass(k){
   // posisi kolom data pengurus untuk tiap baris hafalan & tes baca
   const kolom=new Map();
   if(peng){ const num=peng.cols.map((_,i)=>i).filter(i=>peng.t[i]==='n');
-    const m2=cocok(num.map(i=>peng.cols[i]),secs[1].map(x=>x.indo),secs[2].map(x=>x.indo));
-    [1,2].forEach(s=>secs[s].forEach((it,j)=>{ const q=(s===1?m2.h:m2.b)[j]; kolom.set(it,q<0?-1:num[q]); })); }
+    // hanya baris yang benar-benar HAFALAN / TES BACA yang dicocokkan ke kolom pengurus (bagian lain, mis. TES PRAKTEK, tidak)
+    const real=s=>secs[s].filter(it=>secOf(it.bagian)===s);
+    const m2=cocok(num.map(i=>peng.cols[i]),real(1).map(x=>x.indo),real(2).map(x=>x.indo));
+    [1,2].forEach(s=>real(s).forEach((it,j)=>{ const q=(s===1?m2.h:m2.b)[j]; kolom.set(it,q<0?-1:num[q]); })); }
   STU=c.students.map((st,i)=>{
     const nk=norm(st.nama);
     const vals=ITEMS.map(it=>{
