@@ -126,13 +126,14 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <div class="hint" style="margin-top:8px">Nilai 0–100, boleh koma. Enter pindah ke santri berikutnya. Raport muncul setelah Tugas, U. Harian, UTS, UAS terisi. <button class="link" id="add" style="padding:0">+ Tambah santri yang belum ada</button></div>
 
 <div class="acts" id="act"><button class="p" id="bk">Kirim Nilai</button><button id="xl">Excel</button></div>
-<div class="dz" id="dz" hidden><details><summary>Opsi lainnya</summary><p class="dzn">Tombol di bawah menghapus semua nilai kelas &amp; pelajaran ini dari perangkat.</p><button id="del">Hapus isian</button></details></div>
+<div class="dz" id="dz" hidden><p class="dzn">Tombol di bawah menghapus semua nilai kelas &amp; pelajaran ini dari perangkat.</p><button id="del" type="button">Hapus isian</button></div>
 </div>
 <div id="vp" hidden style="padding-bottom:150px">
 <div class="card pick"><label for="pk"><span class="n">1</span>Pilih kelas</label><select id="pk"></select></div>
 <div class="st"><span class="n">2</span>Isi data pengurus</div>
 <div class="prog"><span id="ppt"></span><span id="ppc"></span></div><div class="bar"><i id="ppb"></i></div>
 <div class="chips" id="pch"></div><div class="btns" id="pfaw"><button type="button" id="pfa">Isi yang kosong</button><button type="button" id="pfa2">Isi semua</button></div><div class="pv" id="ppv"></div>
+<div class="dz" id="dzp" style="margin-top:24px"><p class="dzn">Tombol di bawah menghapus semua data pengurus kelas ini dari perangkat.</p><button id="pdel" type="button">Hapus isian</button></div>
 <div class="fab" id="actp"><button class="p" id="pbk">Kirim Data</button></div>
 </div>
 <div id="vm" hidden>
@@ -243,7 +244,7 @@ function render(){
   return `<tr><td class="nm">${nm}</td>${td}<td class="rp sep" id="rp${i}">${rp===null?'–':rp}</td></tr>`}).join('');
  pvr();applyMode();prog()}
 
-function prog(){const e=cur(false);$('dz').hidden=!(e&&has(e));if(e)$('del').textContent='Hapus isian '+CLASSES[e.kid].k+' · '+e.mapel;const tot=e?e.rows.length:CLASSES[S.kid].names.length;
+function prog(){const e=cur(false),m=$('mpl').value.trim();$('dz').hidden=!m;$('del').disabled=!(e&&has(e));if(m)$('del').textContent='Hapus isian '+CLASSES[S.kid].k+' · '+m;const tot=e?e.rows.length:CLASSES[S.kid].names.length;
  const d=e?e.rows.filter(r=>raport(r.g)!==null).length:0;
  $('pt').textContent=`${d} dari ${tot} santri lengkap`;$('pc').textContent=tot?Math.round(d/tot*100)+'%':'';
  $('pb').style.width=(tot?d/tot*100:0)+'%';pvChips();list()}
@@ -378,17 +379,19 @@ async function boot(){
 
 /* ===== Halaman pengurus: hafalan, tes baca, kepribadian, catatan & absensi ===== */
 let SP={d:{},k:0,c:0};const PK=()=>'madinP-'+CFG.id,savP=()=>{try{localStorage.setItem(PK(),JSON.stringify(SP))}catch(e){}};
-const GP=[['Hafalan','h'],['Tes Baca','b'],['Kepribadian','k'],['Catatan','c'],['Absensi','a']];
+const GP=[['Hafalan','h'],['Tes Praktek','p'],['Tes Baca','b'],['Kepribadian','k'],['Catatan','c'],['Absensi','a']];
 /* tes praktek: bila tab PELAJARAN (kolom bagian) berisi TES PRAKTEK untuk kelas itu, kolom hafalan diganti tes praktek */
 function prakP(p){p=p||{};const a=p.p||p.prak||p.praktek,
  nm=x=>x&&typeof x==='object'?String(x.n||x.nama||x.indo||'').trim():String(x==null?'':x).trim(),
  ok=x=>x&&typeof x==='object'&&/prak/i.test(String(x.bagian||x.sec||''));
  const l=Array.isArray(a)?a:[].concat(p.m||p.mapel||[],p.h||[],p.b||[]).filter(ok),r=[];
  l.forEach(x=>{const n=nm(x);if(n&&n!=='-'&&!r.some(y=>y.n.toLowerCase()===n.toLowerCase()))r.push({n})});return r}
-const hafP=p=>{p=p||{};const r=prakP(p);return r.length?r:(p.h||[])};
+const hafP=p=>{p=p||{};const r=prakP(p);return r.length?r:(p.h||[])}; /* susunan lama (praktek menggantikan hafalan): dipakai hanya untuk mengenali data lama */
+const hafOnly=p=>((p||{}).h||[]).filter(x=>!(x&&typeof x==='object'&&/prak/i.test(String(x.bagian||x.sec||''))));
 const isPrak=k=>!!CLASSES[k]&&prakP((CFG.pel||{})[CLASSES[k].k]).length>0;
 function colsP(k=SP.k){const c=CLASSES[k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
- return[].concat((hafP(p).length?hafP(p):[{n:'-'}]).map(x=>({g:'h',l:x.n||'-',t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
+ const hf=hafOnly(p),pr=prakP(p);
+ return[].concat((hf.length?hf:(pr.length?[]:[{n:'-'}])).map(x=>({g:'h',l:x.n||'-',t:'n'})),pr.map(x=>({g:'p',l:x.n,t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
 /* tes baca: selalu ada Al-Qur'an dan kitab */
 function tesBaca(p){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
  if(!b.length)return[{n:"Al Qur'an"},{n:'Kitab'}];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
@@ -400,19 +403,19 @@ function cocok(lama,h,b){const n=x=>String(x).trim().toLowerCase(),nb=Math.max(0
  return{h:hasil[0],b:hasil[1]}}
 /* untuk setiap kolom sekarang, cari posisinya di susunan kolom lama (-1 = tidak ada) */
 function petaKolom(src,cs){const ekor=['kelakuan','kerajinan','kerapian','catatan wali kelas','sakit','izin','alpa'],low=x=>String(x).toLowerCase();
- const num=src.map((l,i)=>i).filter(i=>!ekor.includes(low(src[i]))),lab=g=>cs.filter(c=>c.g===g).map(c=>c.l),m=cocok(num.map(i=>src[i]),lab('h'),lab('b'));
+ const pk=cs.filter(c=>c.g==='p').map(c=>low(c.l)),num=src.map((l,i)=>i).filter(i=>!ekor.includes(low(src[i]))&&!pk.includes(low(src[i]))),lab=g=>cs.filter(c=>c.g===g).map(c=>c.l),m=cocok(num.map(i=>src[i]),lab('h'),lab('b'));
  let ih=0,ib=0;return cs.map(c=>{if(c.g==='h'||c.g==='b'){const q=c.g==='h'?m.h[ih++]:m.b[ib++];return q<0?-1:num[q]}return src.findIndex(x=>low(x)===low(c.l))})}
 /* pindahkan isian lama ke susunan kolom sekarang */
-function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(hafP(p)),...B,...T],[L[0],...B,...T]],pk=isPrak(k);
+function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].k]||{},nm=a=>(a||[]).map(x=>x.n),B=nm(p.b),T=L.slice(-7),lama=[[...nm(hafP(p)),...B,...T],[L[0],...B,...T]];
  e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});
- if(!!e.pk!==pk)e.rows.forEach(r=>cs.forEach((c,i)=>{if(c.g==='h')r.v[i]=''}));e.pk=pk;e.l=L}
+ delete e.pk;e.l=L}
 function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
  pas(e,SP.k);e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
 const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
 function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs[SP.c],T=e.rows.length,cnt=i=>e.rows.filter(r=>r.v[i]!=='').length;
  const gs=GP.filter(([,g])=>cs.some(c=>c.g===g)),ids=g=>cs.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
  const chip=(on,ok,i,t,sm)=>`<button class="chip${on?' on':''}${ok?' ok':''}" data-c="${i}">${esc(t)}<small>${ok?'✓ ':''}${sm}</small></button>`;
- let h=`<div class="cr g5" style="grid-template-columns:repeat(${gs.length},1fr)">`+gs.map(([n0,g])=>{const n=g==='h'&&isPrak(SP.k)?'Tes Praktek':n0,a=ids(g),d=a.filter(i=>cnt(i)===T).length;return chip(col.g===g,d===a.length,a[0],n,d+'/'+a.length)}).join('')+'</div>';
+ let h=`<div class="cr g5" style="grid-template-columns:repeat(${gs.length>5?3:gs.length},1fr)">`+gs.map(([n,g])=>{const a=ids(g),d=a.filter(i=>cnt(i)===T).length;return chip(col.g===g,d===a.length,a[0],n,d+'/'+a.length)}).join('')+'</div>';
  const sub=ids(col.g);if(sub.length>1)h+=`<div class="cr sub tx" style="grid-template-columns:repeat(${Math.min(sub.length,3)},1fr)">`+sub.map(i=>chip(i===SP.c,cnt(i)===T,i,cs[i].l,cnt(i)+'/'+T)).join('')+'</div>';
  $('pch').innerHTML=h;
  if(!cs.some(c=>c.g==='h'||c.g==='b'))h='';
@@ -422,14 +425,15 @@ function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs
   if(col.t==='g')return`<div class="pr">${nm}<div class="ab">`+[...'ABCDE'].map(L=>`<button type="button" class="${x===L?'on':''}" data-i="${i}" data-pil="${L}">${L}</button>`).join('')+'</div></div>';
   if(col.t==='t')return`<div class="pr" style="flex-wrap:wrap">${nm}<input class="t" dir="auto" style="flex:1 0 100%;min-height:50px;font-size:18px" data-p="1" data-i="${i}" value="${esc(x)}" placeholder="Catatan (boleh Arab)"></div>`;
   return`<div class="pr">${nm}<input class="g${okP(col.t,x)?'':' bad'}" inputmode="decimal" placeholder="–" data-p="1" data-i="${i}" value="${esc(x)}"></div>`}).join('');
- if(col.t==='n'||col.t==='j'||col.t==='d')$('ppv').dataset.t=col.t}
+ if(col.t==='n'||col.t==='j'||col.t==='d')$('ppv').dataset.t=col.t;pdz()}
+function pdz(){const c=CLASSES[SP.k],e=SP.d[c.k],ada=!!e&&e.rows.some(r=>r.v.some(x=>x!==''&&x!=null));$('pdel').disabled=!ada;$('pdel').textContent='Hapus isian '+c.k}
 function initP(){try{const s=JSON.parse(localStorage.getItem(PK()));if(s)SP=Object.assign(SP,s)}catch(e){}
  if(!CLASSES[SP.k])SP.k=0;$('pk').innerHTML=$('kls').innerHTML;$('pk').value=SP.k;renP()}
 $('pk').onchange=()=>{SP.k=+$('pk').value;SP.c=0;savP();renP()};
 $('pch').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;SP.c=+b.dataset.c;savP();renP()};
 $('ppv').addEventListener('input',ev=>{const t=ev.target;if(!t.dataset.p)return;const col=colsP()[SP.c],e=entP(),v=t.value.trim().replace(',','.');
  e.rows[+t.dataset.i].v[SP.c]=col.t==='t'?t.value:v;e.sent='';t.classList.toggle('bad',!okP(col.t,v));savP();
- const c=e.rows.filter(r=>r.v[SP.c]!=='').length,T=e.rows.length;$('ppt').textContent=col.l+': '+c+' dari '+T+' santri';$('ppc').textContent=Math.round(c/T*100)+'%';$('ppb').style.width=c/T*100+'%'});
+ const c=e.rows.filter(r=>r.v[SP.c]!=='').length,T=e.rows.length;$('ppt').textContent=col.l+': '+c+' dari '+T+' santri';$('ppc').textContent=Math.round(c/T*100)+'%';$('ppb').style.width=c/T*100+'%';pdz()});
 $('ppv').addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!=='ArrowDown'&&ev.key!=='ArrowUp')return;const t=ev.target;if(!t.dataset.p)return;ev.preventDefault();
  const n=$('ppv').querySelector(`input[data-i="${+t.dataset.i+(ev.key==='ArrowUp'?-1:1)}"]`);if(n){n.focus();n.select()}});
 $('ppv').addEventListener('click',ev=>{const b=ev.target.closest('[data-pil]');if(!b)return;const r=entP().rows[+b.dataset.i];r.v[SP.c]=r.v[SP.c]===b.dataset.pil?'':b.dataset.pil;entP().sent='';savP();renP()});
@@ -437,6 +441,7 @@ function isiP(timpa){const col=colsP()[SP.c],e=entP();let v=prompt((timpa?'Isi S
  v=v.trim();if(col.t!=='t')v=v.replace(',','.');if(col.t==='g')v=v.toUpperCase();if(v===''||!okP(col.t,v))return toast('Isian tidak valid');
  if(timpa&&e.rows.some(r=>r.v[SP.c]!=='')&&!confirm(col.l+' yang sudah terisi akan diganti. Lanjutkan?'))return;
  let n=0;e.rows.forEach(r=>{if(timpa||r.v[SP.c]===''){r.v[SP.c]=v;n++}});if(n)e.sent='';savP();renP();toast(n+' isian diisi')}
+$('pdel').onclick=()=>{const c=CLASSES[SP.k],e=SP.d[c.k];if(!e||!e.rows.some(r=>r.v.some(x=>x!==''&&x!=null)))return;if(confirm('Hapus semua data pengurus '+c.k+'?\n\n'+(e.sent?'Data yang sudah terkirim tetap aman di database, tetapi isian di perangkat ini akan hilang.\n\n':'')+'Tindakan ini tidak bisa dibatalkan.')){delete SP.d[c.k];savP();renP();toast('Isian dihapus')}};
 $('pfa').onclick=()=>isiP(false);$('pfa2').onclick=()=>isiP(true);
 $('pbk').onclick=async()=>{const e=entP(),cs=colsP();if(!e.rows.some(r=>r.v.some(x=>x!=='')))return toast('Isi data dulu');
  if(e.rows.some(r=>r.v.some((x,i)=>!okP(cs[i].t,x))))return toast('Masih ada isian merah. Perbaiki dulu.');
@@ -469,7 +474,7 @@ function colPeng(h,cs){const n=nz(h),f=(g,t)=>cs.findIndex(c=>c.g===g&&(!t||t(nz
  if(n==='qquran')return q==null?-1:q;
  if(n==='qkutub'){const i=f('b',l=>l.includes('kutub'));if(i>=0)return i;const x=bs.find(i=>i!==q);return x==null?-1:x}
  if(n.startsWith('muhafad'))return f('h');
- return cs.findIndex(c=>(c.g==='h'||c.g==='b')&&nz(c.l)===n)}
+ return cs.findIndex(c=>(c.g==='h'||c.g==='p'||c.g==='b')&&nz(c.l)===n)}
 function susun(data){const out={},skip=new Set();
  const semua=Object.values(MP).flat().concat(CLASSES.flatMap(mapelServer));
  data.sec.forEach(s=>{if(!s.rows.length)return;
@@ -1156,7 +1161,7 @@ function chooseClass(k){
   const gset=new Set(c.students.map(s=>norm(s.nama)));
   // posisi kolom data pengurus untuk tiap baris hafalan & tes baca
   const kolom=new Map();
-  if(peng){ const num=peng.cols.map((_,i)=>i).filter(i=>peng.t[i]==='n');
+  if(peng){ const prk=new Set(list.filter(it=>norm(it.bagian).includes('prak')).map(it=>norm(it.indo))), num=peng.cols.map((_,i)=>i).filter(i=>peng.t[i]==='n'&&!prk.has(norm(peng.cols[i])));
     // hanya baris yang benar-benar HAFALAN / TES BACA yang dicocokkan ke kolom pengurus (bagian lain, mis. TES PRAKTEK, tidak)
     const real=s=>secs[s].filter(it=>secOf(it.bagian)===s);
     const m2=cocok(num.map(i=>peng.cols[i]),real(1).map(x=>x.indo),real(2).map(x=>x.indo));
