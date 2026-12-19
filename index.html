@@ -1139,10 +1139,12 @@ function chooseClass(k){
     if(peng) peng.cols.forEach((n,i)=>{ if(peng.t[i]==='n') list.push({bagian:'',bagianAr:'',indo:n,arab:''}); });
     notes.push(['Tab PELAJARAN','belum diisi untuk kelas ini — mapel diambil dari data nilai yang masuk dan semuanya ditaruh di bagian pertama. Nama Arab mapel kosong. Lengkapi tab PELAJARAN agar rapi.']);
   }
-  // hafalan dari data pengurus: kolom pertama (bernama "-" bila nama kitab belum diisi) selalu tampil di bagian HAFALAN
+  // hafalan dari data pengurus: kolom pertama (bernama "-" bila nama kitab belum diisi) tampil di bagian HAFALAN bila ada isiannya
   if(peng&&peng.cols.length&&peng.t[0]==='n'){
     const hc=peng.cols[0], nh=norm(hc);
-    if(!list.some(it=>secOf(it.bagian)===1)&&!list.some(it=>norm(it.bagian).includes('prak'))){
+    // bagian HAFALAN dari data pengurus hanya dibuat bila ada santri yang nilainya terisi; tanpa isian (dan tanpa HAFALAN di tab PELAJARAN) bagian ini tidak dicetak
+    const adaHaf=[...peng.rows.values()].some(r=>String(r.v[0]==null?'':r.v[0]).trim()!=='');
+    if(adaHaf&&!list.some(it=>secOf(it.bagian)===1)&&!list.some(it=>norm(it.bagian).includes('prak'))){
       const dup=list.findIndex(it=>!it.bagian&&norm(it.indo)===nh);
       if(dup>=0) list.splice(dup,1);
       list.push({bagian:'HAFALAN',bagianAr:'المحافظة',indo:hc||'-',arab:''});
