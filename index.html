@@ -1149,7 +1149,9 @@ function chooseClass(k){
     const hc=peng.cols[0], nh=norm(hc);
     // bagian HAFALAN dari data pengurus hanya dibuat bila ada santri yang nilainya terisi; tanpa isian (dan tanpa HAFALAN di tab PELAJARAN) bagian ini tidak dicetak
     const adaHaf=[...peng.rows.values()].some(r=>String(r.v[0]==null?'':r.v[0]).trim()!=='');
-    if(adaHaf&&!list.some(it=>secOf(it.bagian)===1)&&!list.some(it=>norm(it.bagian).includes('prak'))){
+    // kolom pertama bukan hafalan bila namanya sudah dipakai item bernama bagian di PELAJARAN (mis. Al Qur'an di TES BACA setelah kolom hafalan dihapus)
+    const dipakai=list.some(it=>it.bagian&&norm(it.indo)===nh);
+    if(adaHaf&&!dipakai&&!list.some(it=>secOf(it.bagian)===1)&&!list.some(it=>norm(it.bagian).includes('prak'))){
       const dup=list.findIndex(it=>!it.bagian&&norm(it.indo)===nh);
       if(dup>=0) list.splice(dup,1);
       list.push({bagian:'HAFALAN',bagianAr:'المحافظة',indo:hc||'-',arab:''});
