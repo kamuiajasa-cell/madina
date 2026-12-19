@@ -1218,7 +1218,7 @@ function computeRanks(rows){
 function buildVals(s){
   const A=toAr; const V={...CFG};
   const iso=t=>(t&&!/[\u0600-\u06FF]/.test(t))?'\u2066'+t+'\u2069':t;
-  V.nama=iso(s.nama); V.noinduk=s.induk; V.catatan=iso(s.catatan);
+  V.nama=iso(s.nama); V.noinduk=s.induk?'\u2066'+String(s.induk).replace(/[0-9]/g,d=>AR_DIG[+d])+'\u2069':''; V.catatan=iso(s.catatan);
   V.tempatTgl=`${CFG.kecamatan}، ${CFG.tanggal}`;
   const vals=[];
   ITEMS.forEach((it,g)=>{
