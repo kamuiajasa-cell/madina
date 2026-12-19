@@ -389,12 +389,17 @@ function prakP(p){p=p||{};const a=p.p||p.prak||p.praktek,
 const hafP=p=>{p=p||{};const r=prakP(p);return r.length?r:(p.h||[])}; /* susunan lama (praktek menggantikan hafalan): dipakai hanya untuk mengenali data lama */
 const hafOnly=p=>((p||{}).h||[]).filter(x=>!(x&&typeof x==='object'&&/prak/i.test(String(x.bagian||x.sec||''))));
 const isPrak=k=>!!CLASSES[k]&&prakP((CFG.pel||{})[CLASSES[k].k]).length>0;
+/* hafalan tanpa nama ("-") hanya ditampilkan bila HAFALAN ada di tab PELAJARAN atau sudah ada isiannya; kalau dihapus dari PELAJARAN dan belum terisi, kolomnya hilang */
+function hafIsi(kls){const e=(SP.d||{})[kls];if(!e||!e.l)return false;const i=e.l.indexOf('-');return i>=0&&e.rows.some(r=>r.v[i]!=null&&String(r.v[i]).trim()!=='')}
+const hafIsi_=hafIsi;
 function colsP(k=SP.k){const c=CLASSES[k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
  const hf=hafOnly(p),pr=prakP(p);
- return[].concat((hf.length?hf:(pr.length?[]:[{n:'-'}])).map(x=>({g:'h',l:x.n||'-',t:'n'})),pr.map(x=>({g:'p',l:x.n,t:'n'})),tesBaca(p).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
+ return[].concat((hf.length?hf:(pr.length||!hafIsi_(c.k)?[]:[{n:'-'}])).map(x=>({g:'h',l:x.n||'-',t:'n'})),pr.map(x=>({g:'p',l:x.n,t:'n'})),tesBaca(p,c.k).map(x=>({g:'b',l:x.n,t:'n'})),['Kelakuan','Kerajinan','Kerapian'].map(l=>({g:'k',l,t:'g'})),[{g:'c',l:'Catatan wali kelas',t:'t'}],['Sakit','Izin','Alpa'].map(l=>({g:'a',l,t:'d'})))}
 /* tes baca: selalu ada Al-Qur'an dan kitab */
-function tesBaca(p){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
- if(!b.length)return[{n:"Al Qur'an"},{n:'Kitab'}];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
+function bacaIsi(kls){const e=(SP.d||{})[kls];if(!e||!e.l)return false;return e.l.some((l,i)=>/^(al\s*qur'?an|kitab)$/i.test(String(l).trim())&&e.rows.some(r=>r.v[i]!=null&&String(r.v[i]).trim()!==''))}
+function tesBaca(p,kls){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
+ /* TES BACA mengikuti tab PELAJARAN: bila dihapus dan belum ada isiannya, kolomnya hilang */
+ if(!b.length)return bacaIsi(kls)?[{n:"Al Qur'an"},{n:'Kitab'}]:[];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
 /* cocokkan kolom nilai lama ke nama hafalan/tes baca sekarang: nama sama dulu, sisanya (diganti nama) menurut urutan */
 function cocok(lama,h,b){const n=x=>String(x).trim().toLowerCase(),nb=Math.max(0,Math.min(Math.max(b.length,2),lama.length-1)),nh=lama.length-nb,pakai=new Set();
  const hasil=[h,b].map(baru=>baru.map(x=>{const q=lama.findIndex((y,i)=>!pakai.has(i)&&n(y)===n(x));if(q>=0)pakai.add(q);return q}));
@@ -1018,8 +1023,8 @@ function applyDB(db,src){
 
 let CLS=null, STU=[], CFG={...T.cfg}, RANKS=new Map(), ITEMS=[], selected=new Set();
 const SECDEF=[{hdr:'E17',items:['F18','F19','F20','F21','F22'],min:5,def:['mC9','mD9']},
-              {hdr:'E26',items:['F28'],min:1,def:['mC20','mD20']},
-              {hdr:'E30',items:['F31','F32'],min:2,def:['mC23','mD23']}];
+              {hdr:'E26',sp:'E25',items:['F28'],min:1,def:['mC20','mD20']},
+              {hdr:'E30',sp:'E29',items:['F31','F32'],min:2,def:['mC23','mD23']}];
 function semAr(S){
   const b=norm(S.semester||'');
   if(b.includes('ganjil')) return 'الفرديّ';
@@ -1095,7 +1100,7 @@ function buildClassTemplate(secs){
   SECDEF.forEach((sd,si)=>{
     const list=secs[si]; const hdr=trOf(sd.hdr); const protos=sd.items.map(trOf);
     const first=protos[0], parent=first.parentNode;
-    if(!list.length){ hdr.remove(); protos.forEach(p=>p.remove()); return; }
+    if(!list.length){ hdr.remove(); protos.forEach(p=>p.remove()); const spr=sd.sp&&trOf(sd.sp); if(spr) spr.remove(); /* baris pemisah di atas bagian yang dihapus ikut dibuang agar garis tidak putus */ return; }
     // judul bagian
     const hc=hdr.querySelectorAll('td'); 
     hc.forEach(td=>{ const c=td.dataset.c, sp=td.querySelector('span.n'); if(!sp) return;
