@@ -399,7 +399,7 @@ function colsP(k=SP.k){const c=CLASSES[k],p=(CFG.pel||{})[c.k]||{h:[],b:[]};
 function bacaIsi(kls){const e=(SP.d||{})[kls];if(!e||!e.l)return false;return e.l.some((l,i)=>/^(al\s*qur'?an|kitab)$/i.test(String(l).trim())&&e.rows.some(r=>r.v[i]!=null&&String(r.v[i]).trim()!==''))}
 function tesBaca(p,kls){const b=(p.b||[]).slice(),q=x=>/qur/i.test(x.n);
  /* TES BACA mengikuti tab PELAJARAN: bila dihapus dan belum ada isiannya, kolomnya hilang */
- if(!b.length)return bacaIsi(kls)?[{n:"Al Qur'an"},{n:'Kitab'}]:[];if(b.length<2){if(q(b[0]))b.push({n:'Kitab'});else b.unshift({n:"Al Qur'an"})}return b}
+ if(!b.length)return bacaIsi(kls)?[{n:"Al Qur'an"},{n:'Kitab'}]:[];return b}
 /* cocokkan kolom nilai lama ke nama hafalan/tes baca sekarang: nama sama dulu, sisanya (diganti nama) menurut urutan */
 function cocok(lama,h,b){const n=x=>String(x).trim().toLowerCase(),nb=Math.max(0,Math.min(Math.max(b.length,2),lama.length-1)),nh=lama.length-nb,pakai=new Set();
  const hasil=[h,b].map(baru=>baru.map(x=>{const q=lama.findIndex((y,i)=>!pakai.has(i)&&n(y)===n(x));if(q>=0)pakai.add(q);return q}));
