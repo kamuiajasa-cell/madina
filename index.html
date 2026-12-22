@@ -229,6 +229,7 @@ function buildMpl(want){
 
 function cur(create){const m=$('mpl').value.trim();if(!m)return null;const k=key(S.kid,m);
  if(!S.entries[k]&&create)S.entries[k]={kid:S.kid,k:CLASSES[S.kid].k,mapel:m,ust:S.ust,rows:CLASSES[S.kid].names.map(n=>({n,g:Array(10).fill('')}))};
+ if(S.entries[k]&&S.entries[k].rows)S.entries[k].rows=S.entries[k].rows.filter(r=>!isBo(S.entries[k].k||CLASSES[S.kid].k,r.n));
  return S.entries[k]||null}
 
 function render(){
@@ -356,7 +357,7 @@ function start(c,nm){
  if(!CLASSES[S.kid])S.kid=0;
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th;
  $('who').textContent=nm;$('who2').textContent=nm;tab('vn');$('ob').hidden=true;$('app').hidden=false;
- buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=$('pcek').hidden=c.role!=='pengurus';if(c.role==='pengurus')initP()}
+ buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;bersihBoyong();render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=$('pcek').hidden=c.role!=='pengurus';if(c.role==='pengurus')initP()}
 $('of').onsubmit=async ev=>{ev.preventDefault();
  const k=$('ik').value.trim(),n=$('in').value.trim().replace(/\s+/g,' '),er=$('oe'),b=$('ib');er.textContent='';
  if(!k){$('ik').focus();er.textContent='Mohon isi kode akses.';return}
@@ -415,7 +416,7 @@ function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].
  e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});
  delete e.pk;e.l=L}
 function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
- pas(e,SP.k);e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
+ pas(e,SP.k);e.rows=e.rows.filter(r=>!isBo(c.k,r.n));e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
 const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
 function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs[SP.c],T=e.rows.length,cnt=i=>e.rows.filter(r=>r.v[i]!=='').length;
  const gs=GP.filter(([,g])=>cs.some(c=>c.g===g)),ids=g=>cs.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
@@ -432,7 +433,7 @@ function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs
   return`<div class="pr">${nm}<input class="g${okP(col.t,x)?'':' bad'}" inputmode="decimal" placeholder="–" data-p="1" data-i="${i}" value="${esc(x)}"></div>`}).join('');
  if(col.t==='n'||col.t==='j'||col.t==='d')$('ppv').dataset.t=col.t;pdz()}
 function pdz(){const c=CLASSES[SP.k],e=SP.d[c.k],ada=!!e&&e.rows.some(r=>r.v.some(x=>x!==''&&x!=null));$('pdel').disabled=!ada;$('pdel').textContent='Hapus isian '+c.k}
-function initP(){try{const s=JSON.parse(localStorage.getItem(PK()));if(s)SP=Object.assign(SP,s)}catch(e){}
+function initP(){try{const s=JSON.parse(localStorage.getItem(PK()));if(s)SP=Object.assign(SP,s)}catch(e){}bersihBoyong();
  if(!CLASSES[SP.k])SP.k=0;$('pk').innerHTML=$('kls').innerHTML;$('pk').value=SP.k;renP()}
 $('pk').onchange=()=>{SP.k=+$('pk').value;SP.c=0;savP();renP()};
 $('pch').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;SP.c=+b.dataset.c;savP();renP()};
@@ -489,6 +490,7 @@ function susun(data){const out={},skip=new Set();
   const c=CLASSES[ci],cs=colsP(ci),o=out[ci]=out[ci]||{m:{},p:{},baru:[],mb:[]};
   const prs=new Set(s.rows.flatMap(r=>c.names.filter(n=>nk(n)===nk(r.n)))),used=new Set();
   s.rows.forEach(r=>{if(!Object.keys(r.v).length)return;
+   if(isBo(c.k,r.n))return;
    const ktm=(l,k)=>l.find(n=>nk(n)===k),kk=nk(r.n);
    let nm=ktm(c.names,kk)||ktm(o.baru,kk)||[c.names,o.baru].map(l=>l.find(n=>!prs.has(n)&&!used.has(n)&&nz(n)===nz(r.n))).find(Boolean);
    if(!nm){nm=r.n;o.baru.push(nm)}used.add(nm);
@@ -500,6 +502,11 @@ function susun(data){const out={},skip=new Set();
     const t=o.m[mp]=o.m[mp]||{u:data.guru[nz(s.k)+'|'+mz(mp)]||'',v:{}};if(t.v[nm]==null)t.v[nm]=x}})});
  return{out,skip:[...skip]}}
 const gabung=(...l)=>l.flat().filter((x,i,a)=>x&&a.findIndex(y=>nk(y)===nk(x))===i);
+/* santri BOYONG (kolom Status di tab KELAS) tidak boleh muncul di pengisian, termasuk yang sudah terlanjur ada di salinan lokal */
+const bKunci=x=>String(x).replace(/['’`]/g,'').replace(/\s+/g,' ').trim().toLowerCase(),bNama=x=>String(x==null?'':x).replace(/\s+/g,' ').trim().toLowerCase();
+const isBo=(kls,nama)=>{const b=CFG&&CFG.bo&&CFG.bo[bKunci(kls)];return !!(b&&b[bNama(nama)])};
+const gabungB=(kls,...l)=>gabung(...l).filter(n=>!isBo(kls,n));
+function bersihBoyong(){Object.values(S.entries||{}).forEach(e=>{if(e&&e.rows)e.rows=e.rows.filter(r=>!isBo(e.k||(CLASSES[e.kid]||{}).k,r.n))});Object.keys((SP&&SP.d)||{}).forEach(k=>{const e=SP.d[k];if(e&&e.rows)e.rows=e.rows.filter(r=>!isBo(k,r.n))})}
 let IMP=null;
 $('xf').onchange=async()=>{const f=$('xf').files[0];if(!f)return;IMP=null;$('xgo').hidden=true;$('xst').textContent='';$('xfn').hidden=false;$('xfn').textContent='📄 '+f.name;$('xinfo').textContent='Membaca file…';
  try{if(!window.XLSX)throw new Error('Butuh internet, lalu muat ulang halaman');
@@ -537,7 +544,7 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
    for(const [mp,t] of Object.entries(o.m)){
     const old=G.filter(x=>{const p=String(x.key||'').split('|');return nz(x.kelas||p[0])===nz(c.k)&&nz(x.mapel||p[1])===nz(mp)}).pop();
     const lama=old?js(old.data):[];let n=0;
-    const names=gabung(c.names,lama.map(r=>r.nama),o.baru);
+    const names=gabungB(c.k,c.names,lama.map(r=>r.nama),o.baru);
     const kn=new Set(names.map(nk));
     const rows=names.map((nm,k)=>{const l=cariN(lama,r=>r.nama,nm,kn)||{};let r=l.r==null?'':l.r;const x=t.v[nm];
      if(x!=null&&(timpa||r==='')&&r!==x){r=x;n++}return{no:k+1,nama:nm,g:l.g||Array(10).fill(''),r}});
@@ -546,7 +553,7 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
     await kirim({key:KEY,kelas:c.k,grup:c.g,mapel:mp,ustadz:(!timpa&&old&&old.ustadz)||t.u||(old&&old.ustadz)||S.ust,rows});done++;if(o.mb.includes(mp))(EXTRA[i]=EXTRA[i]||[]).push(mp)}
    if(!Object.keys(o.p).length)continue;
    const cs=colsP(i),old=P.filter(x=>nz(x.kelas)===nz(c.k)).pop(),d=old?js(old.data):{cols:[],rows:[]},lok=(SP.d[c.k]||{}).rows||[];if(SP.d[c.k])pas(SP.d[c.k],i);let n=0;
-   const nms=gabung(c.names,(d.rows||[]).map(r=>r.nama),lok.map(r=>r.n),o.baru),kn=new Set(nms.map(nk));
+   const nms=gabungB(c.k,c.names,(d.rows||[]).map(r=>r.nama),lok.map(r=>r.n),o.baru),kn=new Set(nms.map(nk));
    const rows=nms.map(nm=>{const a=cariN(d.rows||[],r=>r.nama,nm,kn),b=cariN(lok,r=>r.n,nm,kn);
     const peta=petaKolom(d.cols||[],cs);const v=cs.map((col,k)=>{const q=peta[k];let val=a&&q>=0&&a.v[q]!=null?String(a.v[q]):'';
      if(val==='')val=(b&&b.v[k])||'';const x=(o.p[col.l]||{})[nm];
@@ -921,10 +928,12 @@ function buildModel(db){
     const b=a[1], c=a[2];
     if(k==='tahun'){ const y=/(\d{4})\D+(\d{4})/.exec(str(b)); if(y){m.set.thnAwal=y[1];m.set.thnAkhir=y[2];} }
     else if(k==='tanggal cetak'){ m.set.tanggal=str(c)||fmtTanggal(b); }
+    else if(k.startsWith('ttd')||k.includes('tanda tangan')){ /* tautan gambar tanda tangan: dibaca server dan dikirim lewat sheet _TTD */ }
     else if(k.includes('kepala')){ m.set.kepala=str(b)||str(c); }
     else if(k==='semester'){ m.set.semester=str(b); m.set.semesterAr=str(c); }
     else if(k.includes('mutiara')){ const t=str(b)||str(c); if(t) (m.set.mutiara=m.set.mutiara||[]).push(t); }
   }
+  { const tt=sheet(db,'_TTD'); if(tt.length&&tt[0][1]) m.set.ttdKepala=String(tt[0][1]); }
   // santri yang punya nilai tetapi belum ada di tab KELAS ikut dibuatkan rapor
   for(const [k,c] of m.classes){
     const ada=new Set(c.students.map(s=>norm(s.nama)));
@@ -1096,6 +1105,8 @@ function buildClassTemplate(secs){
   // blok kepala madrasah: dari «حرر في» sampai nama dicetak tebal
   ['L48','L50','L51','L54'].forEach(c=>{ const sp=spanOf(trOf(c),c); if(sp) sp.closest('td').style.fontWeight='700'; });
   ['L50','L51','L54'].forEach(c=>{ const sp=spanOf(trOf(c),c); if(sp) sp.setAttribute('data-fit','1'); });
+  // tanda tangan kepala madrasah: gambar (bila ada) diletakkan di atas nama, di tengah blok
+  { const sp=spanOf(trOf('L54'),'L54'), box=sp&&sp.closest('.c'); if(box){ box.style.position='relative'; box.insertAdjacentHTML('beforeend','{{ttdimg}}'); } }
   let g=0, letter=0;
   SECDEF.forEach((sd,si)=>{
     const list=secs[si]; const hdr=trOf(sd.hdr); const protos=sd.items.map(trOf);
@@ -1203,7 +1214,7 @@ function chooseClass(k){
   const w=M.wali.get(k)||{}, S=M.set;
   CFG={...T.cfg,...(PREF.cfg||{}),kelas:w.arab||'',wali:w.wali||''};
   CFG.smt=semAr(S);
-  if(S.thnAwal){CFG.thnAwal=S.thnAwal;CFG.thnAkhir=S.thnAkhir;} if(S.tanggal) CFG.tanggal=S.tanggal; if(S.kepala) CFG.kepala=S.kepala;
+  if(S.thnAwal){CFG.thnAwal=S.thnAwal;CFG.thnAkhir=S.thnAkhir;} if(S.tanggal) CFG.tanggal=S.tanggal; if(S.kepala) CFG.kepala=S.kepala; CFG.ttdKepala=S.ttdKepala||'';
   // kata mutiara: kalimat dari tab PENGATURAN (kolom A "kata mutiara") dibagi merata dan tetap per santri; catatan yang diketik manual diutamakan
   if(S.mutiara&&S.mutiara.length){ const L=S.mutiara, hs=t=>{let x=2166136261;for(const ch of t){x^=ch.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x};
     STU.map(s=>({s,h:hs(k+'|'+norm(s.namaIndo))})).sort((a,b)=>a.h-b.h||a.s.no-b.s.no).forEach((o,i)=>{ if(!o.s.catatan) o.s.catatan=L[i%L.length]; }); }
@@ -1231,7 +1242,7 @@ function computeRanks(rows){
 function buildVals(s){
   const A=toAr; const V={...CFG};
   const iso=t=>(t&&!/[\u0600-\u06FF]/.test(t))?'\u2066'+t+'\u2069':t;
-  V.nama=iso(s.nama); V.noinduk=s.induk?'\u2066'+String(s.induk).replace(/[0-9]/g,d=>AR_DIG[+d])+'\u2069':''; V.catatan=iso(s.catatan);
+  V.nama=iso(s.nama); V.ttdimg=(CFG.ttdKepala&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(CFG.ttdKepala))?'<img alt="" src="'+CFG.ttdKepala+'" style="position:absolute;left:50%;bottom:100%;margin-bottom:-6px;transform:translateX(-50%);height:46px;max-width:140px;object-fit:contain;pointer-events:none;z-index:3">':''; V.noinduk=s.induk?'\u2066'+String(s.induk).replace(/[0-9]/g,d=>AR_DIG[+d])+'\u2069':''; V.catatan=iso(s.catatan);
   V.tempatTgl=`${CFG.kecamatan}، ${CFG.tanggal}`;
   const vals=[];
   ITEMS.forEach((it,g)=>{
@@ -1250,7 +1261,7 @@ function buildVals(s){
   return V;
 }
 function sheetHTML(V){
-  const body=CLS.tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(V[k]));
+  const body=CLS.tpl.replace(/\{\{(\w+)\}\}/g,(m,k)=>k==='ttdimg'?(V.ttdimg||''):esc(V[k]));
   const [lx,ly,lw,lh]=T.logoPos;
   return `<div class="sheet" style="width:${T.size[0]}px;height:${CLS.h}px">${body}<img src="data:image/png;base64,${WM}" style="position:absolute;left:${wmBox(T.size[0],CLS.h)[0]}px;top:${wmBox(T.size[0],CLS.h)[1]}px;width:${wmBox(T.size[0],CLS.h)[2]}px;height:${wmBox(T.size[0],CLS.h)[3]}px;mix-blend-mode:multiply;pointer-events:none;z-index:1" alt=""><img class="logo" src="data:image/png;base64,${T.logo}" style="left:${lx}px;top:${ly}px;width:${lw}px;height:${lh}px" alt=""></div>`;
 }
