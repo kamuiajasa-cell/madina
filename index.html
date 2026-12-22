@@ -229,7 +229,7 @@ function buildMpl(want){
 
 function cur(create){const m=$('mpl').value.trim();if(!m)return null;const k=key(S.kid,m);
  if(!S.entries[k]&&create)S.entries[k]={kid:S.kid,k:CLASSES[S.kid].k,mapel:m,ust:S.ust,rows:CLASSES[S.kid].names.map(n=>({n,g:Array(10).fill('')}))};
- if(S.entries[k]&&S.entries[k].rows)S.entries[k].rows=S.entries[k].rows.filter(r=>!isBo(S.entries[k].k||CLASSES[S.kid].k,r.n));
+ if(S.entries[k]&&S.entries[k].rows){const c=CLASSES[S.kid];S.entries[k].rows=sinkronRows(c.k,c.names,S.entries[k].rows,n=>({n,g:Array(10).fill('')}),r=>r.g.some(v=>v!==''))}
  return S.entries[k]||null}
 
 function render(){
@@ -416,7 +416,7 @@ function pas(e,k){const cs=colsP(k),L=cs.map(c=>c.l),p=(CFG.pel||{})[CLASSES[k].
  e.rows.forEach(r=>{const src=e.l||lama.find(o=>o.length===r.v.length);if(src&&src.join('|')!==L.join('|')){const m=petaKolom(src,cs);r.v=m.map(q=>q<0||r.v[q]==null?'':r.v[q])}});
  delete e.pk;e.l=L}
 function entP(){const c=CLASSES[SP.k],n=colsP().length;let e=SP.d[c.k];if(!e)e=SP.d[c.k]={sent:'',rows:c.names.map(nm=>({n:nm,v:[]}))};
- pas(e,SP.k);e.rows=e.rows.filter(r=>!isBo(c.k,r.n));e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
+ pas(e,SP.k);e.rows=sinkronRows(c.k,c.names,e.rows,nm=>({n:nm,v:[]}),r=>r.v.some(v=>v!==''&&v!=null));e.rows.forEach(r=>{r.v.length=n;for(let i=0;i<n;i++)if(r.v[i]==null)r.v[i]=''});return e}
 const okP=(t,x)=>x===''||(t==='n'?num(x)!==null:t==='j'?isFinite(+x)&&+x>=0&&+x<=30:t==='g'?/^[A-E]$/.test(x):t==='d'?/^\d+$/.test(x):true);
 function renP(){const cs=colsP(),e=entP();if(SP.c>=cs.length)SP.c=0;const col=cs[SP.c],T=e.rows.length,cnt=i=>e.rows.filter(r=>r.v[i]!=='').length;
  const gs=GP.filter(([,g])=>cs.some(c=>c.g===g)),ids=g=>cs.map((c,i)=>c.g===g?i:-1).filter(i=>i>=0);
@@ -506,6 +506,13 @@ const gabung=(...l)=>l.flat().filter((x,i,a)=>x&&a.findIndex(y=>nk(y)===nk(x))==
 const bKunci=x=>String(x).replace(/['’`]/g,'').replace(/\s+/g,' ').trim().toLowerCase(),bNama=x=>String(x==null?'':x).replace(/\s+/g,' ').trim().toLowerCase();
 const isBo=(kls,nama)=>{const b=CFG&&CFG.bo&&CFG.bo[bKunci(kls)];return !!(b&&b[bNama(nama)])};
 const gabungB=(kls,...l)=>gabung(...l).filter(n=>!isBo(kls,n));
+/* daftar santri di salinan lokal disamakan dengan tab KELAS saat ini: nama baru ditambahkan, ejaan mengikuti KELAS, santri BOYONG dibuang;
+   baris yang sudah tidak ada di KELAS tetap dipertahankan hanya bila ditambahkan manual (x) atau sudah berisi nilai */
+function sinkronRows(kls,names,rows,mk,isi){const seen=new Map();rows.forEach(r=>{const k=nk(r.n);if(!seen.has(k))seen.set(k,r)});
+ const pakai=new Set(),out=[];
+ names.forEach(n=>{let r=seen.get(nk(n));if(r){r.n=n;delete r.x;pakai.add(r)}else r=mk(n);out.push(r)});
+ rows.forEach(r=>{if(pakai.has(r)||isBo(kls,r.n))return;if(r.x||isi(r))out.push(r)});
+ return out}
 function bersihBoyong(){Object.values(S.entries||{}).forEach(e=>{if(e&&e.rows)e.rows=e.rows.filter(r=>!isBo(e.k||(CLASSES[e.kid]||{}).k,r.n))});Object.keys((SP&&SP.d)||{}).forEach(k=>{const e=SP.d[k];if(e&&e.rows)e.rows=e.rows.filter(r=>!isBo(k,r.n))})}
 let IMP=null;
 $('xf').onchange=async()=>{const f=$('xf').files[0];if(!f)return;IMP=null;$('xgo').hidden=true;$('xst').textContent='';$('xfn').hidden=false;$('xfn').textContent='📄 '+f.name;$('xinfo').textContent='Membaca file…';
