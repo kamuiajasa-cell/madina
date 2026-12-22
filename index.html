@@ -1249,7 +1249,7 @@ function computeRanks(rows){
 function buildVals(s){
   const A=toAr; const V={...CFG};
   const iso=t=>(t&&!/[\u0600-\u06FF]/.test(t))?'\u2066'+t+'\u2069':t;
-  V.nama=iso(s.nama); V.ttdimg=(CFG.ttdKepala&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(CFG.ttdKepala))?'<img alt="" src="'+CFG.ttdKepala+'" style="position:absolute;left:50%;bottom:100%;margin-bottom:-6px;transform:translateX(-50%);height:46px;max-width:140px;object-fit:contain;pointer-events:none;z-index:3">':''; V.noinduk=s.induk?'\u2066'+String(s.induk).replace(/[0-9]/g,d=>AR_DIG[+d])+'\u2069':''; V.catatan=iso(s.catatan);
+  V.nama=iso(s.nama); V.ttdimg=(CFG.ttdKepala&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(CFG.ttdKepala))?'<img alt="" src="'+CFG.ttdKepala+'" style="position:absolute;left:50%;bottom:100%;margin-bottom:-6px;transform:translateX(-50%);height:62px;max-width:190px;object-fit:contain;pointer-events:none;z-index:3">':''; V.noinduk=s.induk?'\u2066'+String(s.induk).replace(/[0-9]/g,d=>AR_DIG[+d])+'\u2069':''; V.catatan=iso(s.catatan);
   V.tempatTgl=`${CFG.kecamatan}، ${CFG.tanggal}`;
   const vals=[];
   ITEMS.forEach((it,g)=>{
