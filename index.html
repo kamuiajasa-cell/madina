@@ -94,6 +94,19 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 #xinfo summary{cursor:pointer;font-weight:600}#xinfo details div{margin-top:4px}
 #xgo{margin-top:14px}#xgo button{flex:1}
 .xst{margin:14px 0 0;font-size:16px}.xst:empty{display:none}
+
+#psw:not([hidden]){display:flex;gap:10px;margin:14px 16px}
+#psw button{flex:1;min-width:0}
+#psw:not([hidden])~div>.pick{margin-top:0}
+#toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+#faw:not([hidden]),#pfaw:not([hidden]){display:flex;gap:8px;margin:8px 12px}#faw button,#pfaw button{flex:1;min-width:0}
+.tabs button{padding-left:4px;padding-right:4px}.tabs button[hidden]{display:none}
+#actp{margin:16px 12px 0}#actp button{width:100%;min-height:52px}
+#lg input,#lg select{width:64px;min-height:44px;text-align:center;font:inherit;font-size:16px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+#lg input.cat{width:180px;text-align:start}#lg input.bad{border-color:#d33}#lg th{white-space:nowrap}#lg .nm{position:sticky;left:0;background:var(--card);text-align:start;min-width:130px;max-width:150px;z-index:1}
+#lgk{display:block;width:calc(100% - 24px);min-height:52px;margin:12px}
+#lg thead th{z-index:2}#lg thead th.nm{z-index:4;left:0;background:var(--hd)}#lg tfoot td.nm{font-size:13px;font-weight:700}
+#lg .kk{display:flex;gap:4px;justify-content:center}#lg .kk button{min-height:44px;min-width:40px;padding:0 8px;font-size:15px}
 </style></head><body>
 <div id="ob" hidden><header class="hero ob"><div class="lg big" role="img" aria-label="Logo Madin Al-Kamal"></div><h1>Form Nilai<br>Madin Al-Kamal</h1><div class="sm">Selamat datang</div></header>
 <form class="obc" id="of" autocomplete="off">
@@ -106,6 +119,7 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <div id="app" hidden>
 <header class="hero"><div class="brand"><div class="lg" role="img" aria-label="Logo Madin Al-Kamal"></div><div><b>Madin Al-Kamal</b><small>Form Nilai Santri</small></div></div>
 <h1><span>Assalamu’alaikum,</span><b id="who"></b></h1><div class="sm" id="sub">Memuat…</div></header>
+<div class="btns" id="psw" hidden><button type="button" data-p="0">Data Pengurus</button><button type="button" data-p="1">Nilai Pelajaran</button></div>
 <div id="vn">
 <div class="card pick">
 <label for="kls"><span class="n">1</span>Pilih kelas</label><select id="kls"></select>
@@ -123,18 +137,20 @@ tbody td{padding:8px 6px}tbody .nm{padding:8px 10px;line-height:1.35}
 <thead><tr><th class="nm" rowspan="2">Nama Santri</th><th colspan="4">Tugas</th><th colspan="4" class="sep">U. Harian</th><th rowspan="2" class="sep">UTS</th><th rowspan="2">UAS</th><th rowspan="2" class="sep">Raport</th></tr>
 <tr><th>1</th><th>2</th><th>3</th><th>4</th><th class="sep">1</th><th>2</th><th>3</th><th>4</th></tr></thead>
 <tbody id="tb" data-box></tbody></table></div>
-<div class="hint" style="margin-top:8px">Nilai 0–100, boleh koma. Enter pindah ke santri berikutnya. Raport muncul setelah Tugas, U. Harian, UTS, UAS terisi. <button class="link" id="add" style="padding:0">+ Tambah santri yang belum ada</button></div>
+<div class="hint" id="hbw" style="margin-top:8px">Nilai 0–100, boleh koma. Enter pindah ke santri berikutnya. Raport muncul setelah Tugas, U. Harian, UTS, UAS terisi. <button class="link" id="add" style="padding:0">+ Tambah santri yang belum ada</button></div>
 
+<div id="lg" hidden></div>
 <div class="acts" id="act"><button class="p" id="bk">Kirim Nilai</button><button id="xl">Excel</button></div>
 <div class="dz" id="dz" hidden><p class="dzn">Tombol di bawah menghapus semua nilai kelas &amp; pelajaran ini dari perangkat.</p><button id="del" type="button">Hapus isian</button></div>
 </div>
-<div id="vp" hidden style="padding-bottom:150px">
+<div id="vp" hidden style="padding-bottom:96px">
 <div class="card pick"><label for="pk"><span class="n">1</span>Pilih kelas</label><select id="pk"></select></div>
 <div class="st"><span class="n">2</span>Isi data pengurus</div>
 <div class="prog"><span id="ppt"></span><span id="ppc"></span></div><div class="bar"><i id="ppb"></i></div>
 <div class="chips" id="pch"></div><div class="btns" id="pfaw"><button type="button" id="pfa">Isi yang kosong</button><button type="button" id="pfa2">Isi semua</button></div><div class="pv" id="ppv"></div>
+<div id="actp"><button class="p" id="pbk">Kirim Data</button></div>
 <div class="dz" id="dzp" style="margin-top:24px"><p class="dzn">Tombol di bawah menghapus semua data pengurus kelas ini dari perangkat.</p><button id="pdel" type="button">Hapus isian</button></div>
-<div class="fab" id="actp"><button class="p" id="pbk">Kirim Data</button></div>
+
 </div>
 <div id="vm" hidden>
 <div class="card panel on" id="pcek" hidden>
@@ -179,6 +195,8 @@ let CLASSES=[],CFG={id:'',sem:'',th:''};
 const $=id=>document.getElementById(id);
 let S={entries:{},w:[20,20,30,30],ust:'',kid:0,mpl:'',mode:'pv',col:0};
 let SK='nilaiMadin';
+let PNL=false; /* pengurus sedang di mode Nilai Pelajaran */
+const pnl=()=>PNL&&CFG&&CFG.role==='pengurus';
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=(k,m)=>k+'|'+m.trim().toLowerCase();
@@ -229,7 +247,7 @@ function buildMpl(want){
 
 function cur(create){const m=$('mpl').value.trim();if(!m)return null;const k=key(S.kid,m);
  if(!S.entries[k]&&create)S.entries[k]={kid:S.kid,k:CLASSES[S.kid].k,mapel:m,ust:S.ust,rows:CLASSES[S.kid].names.map(n=>({n,g:Array(10).fill('')}))};
- if(S.entries[k]&&S.entries[k].rows){const c=CLASSES[S.kid];S.entries[k].rows=sinkronRows(c.k,c.names,S.entries[k].rows,n=>({n,g:Array(10).fill('')}),r=>r.g.some(v=>v!==''))}
+ if(S.entries[k]&&S.entries[k].rows){const c=CLASSES[S.kid];S.entries[k].rows=sinkronRows(c.k,c.names,S.entries[k].rows,n=>({n,g:Array(10).fill('')}),r=>r.g.some(v=>v!=='')||!!r.m)}
  return S.entries[k]||null}
 
 function render(){
@@ -253,7 +271,7 @@ function prog(){const e=cur(false),m=$('mpl').value.trim();$('dz').hidden=!m;$('
 
 $('kls').onchange=()=>{S.kid=+$('kls').value;buildMpl(S.mpl);S.mpl=$('mpl').value;save();render()};
 const setMpl=()=>{let v=$('mpl').value;if(v===OTHER){const n=(prompt('Tulis nama pelajaran:')||'').trim().replace(/\s+/g,' ');if(n){(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(n);buildMpl(n)}else buildMpl(S.mpl);v=$('mpl').value}S.mpl=v.trim();save();render()};$('mpl').onchange=setMpl;
-function tab(t){const P=CFG.role==='pengurus';$('vn').hidden=P||t!=='vn';$('vp').hidden=!P||t!=='vn';$('vm').hidden=t!=='vm';$('rf').hidden=t!=='vr';if(t==='vr')loadRapor();else document.title=TITLE_APP;$('act').hidden=P||t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelector('#app>.hero').hidden=t==='vr';document.body.style.overflow=t==='vr'?'hidden':'';window.scrollTo(0,0)}
+function tab(t){const P=CFG.role==='pengurus'&&!PNL;$('psw').hidden=CFG.role!=='pengurus'||t!=='vn';document.querySelectorAll('#psw button').forEach(b=>b.className=(b.dataset.p==='1')===PNL?'p':'');$('vn').hidden=P||t!=='vn';$('vp').hidden=!P||t!=='vn';$('vm').hidden=t!=='vm';$('rf').hidden=t!=='vr';if(t==='vr')loadRapor();else document.title=TITLE_APP;$('act').hidden=P||t!=='vn';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelector('#app>.hero').hidden=t==='vr';document.body.style.overflow=t==='vr'?'hidden':'';window.scrollTo(0,0)}
 document.querySelector('.nav').onclick=ev=>{const b=ev.target.closest('button');if(b)tab(b.dataset.t)};
 $('add').onclick=()=>{const e=cur(true);if(!e)return toast('Isi Mapel dulu');e.rows.push({n:'',g:Array(10).fill(''),x:1});save();render();
  const n=(S.mode==='tb'?$('tb'):$('pv')).querySelector(`input[data-n][data-i="${e.rows.length-1}"]`);if(n)n.focus()};
@@ -320,8 +338,9 @@ function onKey(ev){const t=ev.target;if(t.dataset.j===undefined)return;let d=0;
  const ada=r.n.trim()||r.g.some(v=>v!==''&&v!=null);
  if(ada&&!confirm('Hapus santri "'+(r.n.trim()||'tanpa nama')+'" dari daftar?\n\nNilainya ikut terhapus.'))return;
  e.rows.splice(i,1);e.sent='';save();render();toast('Santri dihapus')}));
-function applyMode(){const p=S.mode!=='tb';$('pvbox').style.display=p?'block':'none';$('wrap').style.display=p?'none':'block';
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='pv')===p))}
+function applyMode(){const m=S.mode==='tb'?'tb':'pv',L=m==='tb'&&pnl();$('pvbox').style.display=m==='pv'?'block':'none';$('wrap').style.display=m==='tb'&&!L?'block':'none';
+  $('lg').hidden=!L;$('act').style.display=$('hbw').style.display=L?'none':'';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
 document.querySelector('.tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();render()};
 $('chips').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;S.col=+b.dataset.c;save();pvr();pvChips()};
 function isiNilai(timpa){const e=cur(true);if(!e)return toast('Isi Mapel dulu');const s=prompt((timpa?'Isi SEMUA santri':'Isi yang masih kosong')+' ('+CN[S.col]+') dengan angka:');if(s===null)return;
@@ -332,10 +351,10 @@ $('fa').onclick=()=>isiNilai(false);$('fa2').onclick=()=>isiNilai(true);
 function list(){const es=Object.values(S.entries).filter(has).sort((a,b)=>a.kid-b.kid||a.mapel.localeCompare(b.mapel)),ck=key(S.kid,$('mpl').value);
  $('ls').innerHTML=es.length?'<div class="mt">Isian saya · ketuk untuk membuka</div><div class="mine">'+es.map(e=>{const d=e.rows.filter(r=>raport(r.g)!==null).length;
   return `<div class="li${key(e.kid,e.mapel)===ck?' cur':''}" data-k="${esc(key(e.kid,e.mapel))}"><b>${esc(CLASSES[e.kid].k)}</b> · ${esc(e.mapel)}<small>${d}/${e.rows.length} lengkap${e.sent?' · ✓ terkirim':''}</small></div>`}).join('')+'</div>':''}
-async function toDB(){const e=cur(false);if(!e||!has(e))return toast('Isi nilai dulu');
+async function toDB(){const e=cur(false);if(!e||!(has(e)||(pnl()&&e.rows.some(r=>r.m))))return toast('Isi nilai dulu');
  const b=$('bk');b.disabled=true;b.textContent='Mengirim…';
- const body=JSON.stringify({key:KEY,kelas:CLASSES[e.kid].k,grup:CLASSES[e.kid].g,mapel:e.mapel,ustadz:S.ust.trim(),
-  rows:e.rows.map((r,i)=>{const p=raport(r.g);return{no:i+1,nama:r.n,g:r.g.map(v=>num(v)===null?'':num(v)),r:p===null?'':p}})});
+ const body=JSON.stringify({key:KEY,kelas:CLASSES[e.kid].k,grup:CLASSES[e.kid].g,mapel:e.mapel,ustadz:(pnl()&&e.guru)||S.ust.trim(),
+  rows:e.rows.map((r,i)=>{const p=pnl()||e.srv?akhir(r):raport(r.g);return{no:i+1,nama:r.n,g:r.g.map(v=>num(v)===null?'':num(v)),r:p===null?'':p}})});
  try{const res=await fetch(API,{method:'POST',body});const j=await res.json();if(!j.ok)throw new Error(j.error||'gagal');
   e.sent=new Date().toISOString();save();list();toast('✓ Nilai terkirim')}
  catch(x){toast('Belum terkirim: '+x.message+'. Coba lagi.')}
@@ -357,7 +376,7 @@ function start(c,nm){
  if(!CLASSES[S.kid])S.kid=0;
  $('sub').textContent='Semester '+c.sem[0]+c.sem.slice(1).toLowerCase()+' '+c.th;
  $('who').textContent=nm;$('who2').textContent=nm;tab('vn');$('ob').hidden=true;$('app').hidden=false;
- buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;bersihBoyong();render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=$('pcek').hidden=c.role!=='pengurus';if(c.role==='pengurus')initP()}
+ buildKls();wt();$('kls').value=S.kid;if(S.mpl)(EXTRA[S.kid]=EXTRA[S.kid]||[]).push(S.mpl);buildMpl(S.mpl);S.mpl=$('mpl').value;bersihBoyong();render();save();document.querySelector('.nav [data-t=vr]').hidden=c.role!=='pengurus';$('pimp').hidden=$('pcek').hidden=c.role!=='pengurus';if(c.role==='pengurus'){initP();muatPengurus()}}
 $('of').onsubmit=async ev=>{ev.preventDefault();
  const k=$('ik').value.trim(),n=$('in').value.trim().replace(/\s+/g,' '),er=$('oe'),b=$('ib');er.textContent='';
  if(!k){$('ik').focus();er.textContent='Mohon isi kode akses.';return}
@@ -449,12 +468,94 @@ function isiP(timpa){const col=colsP()[SP.c],e=entP();let v=prompt((timpa?'Isi S
  let n=0;e.rows.forEach(r=>{if(timpa||r.v[SP.c]===''){r.v[SP.c]=v;n++}});if(n)e.sent='';savP();renP();toast(n+' isian diisi')}
 $('pdel').onclick=()=>{const c=CLASSES[SP.k],e=SP.d[c.k];if(!e||!e.rows.some(r=>r.v.some(x=>x!==''&&x!=null)))return;if(confirm('Hapus semua data pengurus '+c.k+'?\n\n'+(e.sent?'Data yang sudah terkirim tetap aman di database, tetapi isian di perangkat ini akan hilang.\n\n':'')+'Tindakan ini tidak bisa dibatalkan.')){delete SP.d[c.k];savP();renP();toast('Isian dihapus')}};
 $('pfa').onclick=()=>isiP(false);$('pfa2').onclick=()=>isiP(true);
-$('pbk').onclick=async()=>{const e=entP(),cs=colsP();if(!e.rows.some(r=>r.v.some(x=>x!=='')))return toast('Isi data dulu');
+$('pbk').onclick=async()=>{const e=entP(),cs=colsP();if(PBASI&&!confirm('Database belum terbaca, data di HP mungkin lama. Tetap kirim?'))return;if(!e.rows.some(r=>r.v.some(x=>x!=='')))return toast('Isi data dulu');
  if(e.rows.some(r=>r.v.some((x,i)=>!okP(cs[i].t,x))))return toast('Masih ada isian merah. Perbaiki dulu.');
  const b=$('pbk');b.disabled=true;b.textContent='Mengirim…';
  try{const res=await fetch(API,{method:'POST',body:JSON.stringify({type:'pengurus',key:KEY,kelas:CLASSES[SP.k].k,grup:CLASSES[SP.k].g,ustadz:S.ust,cols:cs.map(c=>c.l),t:cs.map(c=>c.t),rows:e.rows.map((r,i)=>({no:i+1,nama:r.n,v:r.v}))})});
   const j=await res.json();if(!j.ok)throw new Error(j.error||'gagal');e.sent=new Date().toISOString();savP();toast('✓ Data terkirim')}
  catch(x){toast('Belum terkirim: '+x.message+'. Coba lagi.')}b.disabled=false;b.textContent='Kirim Data'};
+
+/* ===== Pengurus mengedit nilai pelajaran ===== */
+function pilihSemua(v){document.querySelectorAll('.xpk').forEach(c=>c.checked=v)}
+/* nilai rapor lama dipertahankan selama komponennya tidak diubah */
+const akhir=r=>{const lama=r.m==null?'':r.m;if(lama!==''&&r.g0===JSON.stringify(r.g))return lama;const p=raport(r.g);return p===null?lama:p};
+let KUNCI='';
+const kunciNilai=on=>['wrap','pvbox','act','add'].forEach(i=>{if($(i))$(i).inert=on});
+async function muatNilai(){const m=$('mpl').value.trim(),i=S.kid,k=m?key(i,m):'';if(k===KUNCI)return;KUNCI=k;if(!m){kunciNilai(false);return}
+  const ada=S.entries[k];if(ada&&!ada.sent&&ada.rows.some(r=>r.m||r.g.some(v=>v!==''))){kunciNilai(false);toast('Ada perubahan yang belum dikirim');return}
+  kunciNilai(true);toast('Mengambil nilai dari database…');
+  try{const j=await(await fetch(API+'?aksi=rapor_data&key='+encodeURIComponent(KEY))).json(),db=j.sheets||j.data;
+    if(j.ok===false||!db||!db._DATA)throw new Error(j.error||'data tidak terbaca');
+    if(k!==KUNCI)return;
+    const [h,...isi]=db._DATA.length?db._DATA:[[]],o=isi.map(x=>Object.fromEntries(h.map((n,c)=>[String(n).trim().toLowerCase(),x[c]])));
+    const old=o.filter(x=>{const p=String(x.key||'').split('|');return nz(x.kelas||p[0])===nz(CLASSES[i].k)&&nz(x.mapel||p[1])===nz(m)}).pop();
+    if(!old&&ada&&ada.sent)delete S.entries[k];
+    const e=cur(true);
+    if(old){const lama=typeof old.data==='string'?JSON.parse(old.data):old.data,c=CLASSES[i];
+      e.rows=gabungB(c.k,c.names,lama.map(r=>r.nama)).map(n=>{const l=lama.find(r=>nk(r.nama)===nk(n))||{},g=Array.from({length:10},(_,q)=>String((l.g||[])[q]??''));
+        const r={n,g,m:l.r??'',g0:JSON.stringify(g)};if(!c.names.some(x=>nk(x)===nk(n)))r.x=1;return r});e.guru=old.ustadz||''}
+    e.srv=true;e.sent=new Date().toISOString();save();kunciNilai(false);render();toast(old?'Nilai dimuat':'Belum ada nilai untuk pelajaran ini')}
+  catch(x){if(k!==KUNCI)return;if(pnl()){KUNCI='';toast('Gagal mengambil nilai: '+x.message+'. Pilih ulang menu Nilai Pelajaran.')}else{kunciNilai(false);toast('Database tidak terbaca. Ini isian di HP, belum tentu terbaru.')}}}
+const render0=render;render=function(){render0();if(!API)return;muatNilai();if(pnl()&&S.mode==='tb')leger()};
+/* ===== Database & leger pengurus ===== */
+const jsn=v=>typeof v==='string'?JSON.parse(v):v;
+async function ambilDB(){const j=await(await fetch(API+'?aksi=rapor_data&key='+encodeURIComponent(KEY))).json(),db=j.sheets||j.data;
+  if(j.ok===false||!db||!db._DATA)throw new Error(j.error||'data tidak terbaca');
+  const obj=a=>a&&a.length?a.slice(1).map(r=>Object.fromEntries(a[0].map((h,i)=>[String(h).trim().toLowerCase(),r[i]]))):[];
+  return{G:obj(db._DATA),P:obj(db._DATA_PENGURUS)}}
+const adaV=e=>!!e&&e.rows.some(r=>r.v.some(x=>x!==''&&x!=null));
+function isiPengurus(P){CLASSES.forEach(c=>{const e=SP.d[c.k];if(e&&!e.sent&&(adaV(e)||e.hapus))return;
+  const o=P.filter(x=>nz(x.kelas)===nz(c.k)).pop();if(!o){delete SP.d[c.k];return}
+  const d=jsn(o.data),lama=d.rows||[];
+  SP.d[c.k]={sent:new Date().toISOString(),l:d.cols,rows:gabungB(c.k,c.names,lama.map(r=>r.nama)).map(n=>({n,v:[...((lama.find(r=>nk(r.nama)===nk(n))||{}).v||[])].map(x=>String(x??''))}))}});savP()}
+let PBASI=false;
+async function muatPengurus(){if(!API)return;$('vp').inert=true;toast('Mengambil data dari database…');
+  try{isiPengurus((await ambilDB()).P);PBASI=false;renP();toast('Data terbaru dimuat')}catch(x){PBASI=true;toast('Database tidak terbaca. Ini data di HP, belum tentu terbaru.')}$('vp').inert=false}
+let LG=null;
+const petaMapel=(G,c)=>{const o={};G.forEach(x=>{const p=String(x.key||'').split('|'),m=String(x.mapel||p[1]||'').trim();if(m&&nz(x.kelas||p[0])===nz(c.k))o[m.toLowerCase()]={m,guru:x.ustadz||'',rows:jsn(x.data)||[]}});return o};
+const draf=()=>((S.lg=S.lg||{})[CLASSES[LG.kid].k]=S.lg[CLASSES[LG.kid].k]||{});
+async function leger(paksa){const kid=S.kid,c=CLASSES[kid],box=$('lg');
+  if(!paksa&&LG&&LG.kid===kid){if(LG.ok)gambarLeger();return}
+  const me=LG={kid,ok:false};box.innerHTML='<div class="hint">Mengambil data dari database…</div>';
+  try{const d=await ambilDB();if(LG!==me)return;isiPengurus(d.P);me.db=petaMapel(d.G,c);me.ok=true;gambarLeger()}
+  catch(x){if(LG!==me)return;LG=null;box.innerHTML='<div class="hint">Gagal mengambil data: '+esc(x.message)+'. Ketuk tab Tabel lengkap untuk mencoba lagi.</div>'}}
+function gambarLeger(){const c=CLASSES[LG.kid];SP.k=LG.kid;$('pk').value=SP.k;const e=entP(),cs=colsP(),D=draf();
+  const mp=[];[...mapelOf(c),...Object.values(LG.db).map(x=>x.m),...Object.keys(D)].forEach(m=>{if(!mp.some(x=>x.toLowerCase()===m.toLowerCase()))mp.push(m)});
+  const nama=gabungB(c.k,e.rows.map(r=>r.n),Object.values(LG.db).flatMap(x=>x.rows.map(r=>r.nama)));LG.mp=mp;LG.nama=nama;
+  const sel=(v,a)=>`<select ${a}><option></option>${[...'ABCDE'].map(L=>`<option${v===L?' selected':''}>${L}</option>`).join('')}</select>`;
+  $('lg').innerHTML='<div class="wrap"><table><thead><tr><th class="nm">Nama Santri</th>'+mp.map(m=>`<th class="sep">${esc(m)}</th>`).join('')+cs.map(x=>`<th class="sep">${esc(x.l)}</th>`).join('')+'</tr></thead><tbody>'+
+  nama.map((n,i)=>{const p=e.rows.findIndex(r=>nk(r.n)===nk(n));return`<tr><td class="nm">${i+1}. ${esc(n)}</td>`+
+    mp.map((m,j)=>{const d=D[m]||{},old=((LG.db[m.toLowerCase()]||{}).rows||[]).find(r=>nk(r.nama)===nk(n)),v=n in d?d[n]:(old?old.r??'':'');return`<td class="sep"><input inputmode="decimal" data-mp="${j}" data-i="${i}" value="${esc(v)}"></td>`}).join('')+
+    cs.map((col,j)=>{if(p<0)return'<td class="sep"></td>';const v=e.rows[p].v[j],a=`data-pc="${j}" data-r="${p}"`;return`<td class="sep">${col.t==='g'?sel(v,a):`<input ${a} ${col.t==='t'?'dir="auto" class="cat"':'inputmode="decimal"'} value="${esc(v)}">`}</td>`}).join('')+'</tr>'}).join('')+
+  '</tbody><tfoot><tr><td class="nm">Isi kosong / hapus</td>'+[...mp.map((m,j)=>'m'+j),...cs.map((x,j)=>'p'+j)].map(k=>`<td class="sep"><div class="kk"><button type="button" data-isi="${k}">Isi</button><button type="button" data-x="${k}" aria-label="Hapus isian kolom ini">✕</button></div></td>`).join('')+'</tr></tfoot></table></div><div class="hint">Geser ke samping untuk melihat kolom lain.</div><button type="button" class="p" id="lgk">Kirim Leger</button>'}
+$('lg').addEventListener('input',ev=>{const t=ev.target,d=t.dataset;if(!LG||!LG.ok)return;
+  if(d.mp!==undefined){const m=LG.mp[+d.mp],D=draf(),v=t.value.trim().replace(',','.');(D[m]=D[m]||{})[LG.nama[+d.i]]=v;t.classList.toggle('bad',v!==''&&num(v)===null);save()}
+  else if(d.pc!==undefined){const col=colsP()[+d.pc],e=entP(),v=col.t==='t'?t.value:t.value.trim().replace(',','.');e.rows[+d.r].v[+d.pc]=v;e.sent='';t.classList.toggle('bad',!okP(col.t,v));savP()}});
+$('lg').addEventListener('click',async ev=>{const b=ev.target.closest('#lgk');if(!b)return;const kid=LG.kid,c=CLASSES[kid],e=entP(),cs=colsP(),D=draf();
+  if(Object.values(D).some(d=>Object.values(d).some(v=>v!==''&&num(v)===null))||e.rows.some(r=>r.v.some((x,i)=>!okP(cs[i].t,x))))return toast('Masih ada isian merah. Perbaiki dulu.');
+  const peng=!e.sent&&(adaV(e)||e.hapus);if(!Object.keys(D).length&&!peng)return toast('Belum ada perubahan');
+  b.disabled=true;b.textContent='Mengirim…';$('lg').inert=true;
+  const post=async o=>{const j=await(await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({key:KEY,kelas:c.k,grup:c.g},o))})).json();if(!j.ok)throw new Error(j.error||'gagal')};
+  try{const baru=petaMapel((await ambilDB()).G,c);
+    for(const [m,d] of Object.entries(D)){const old=baru[m.toLowerCase()],rows=(old?old.rows:[]).map(r=>({...r}));
+      gabungB(c.k,c.names,rows.map(r=>r.nama),Object.keys(d)).forEach(n=>{let r=rows.find(x=>nk(x.nama)===nk(n));if(!r)rows.push(r={nama:n,g:Array(10).fill(''),r:''});if(n in d)r.r=d[n]===''?'':num(d[n])});
+      rows.forEach((r,i)=>r.no=i+1);await post({mapel:m,ustadz:(old&&old.guru)||S.ust,rows});delete D[m];const k=key(kid,m);if(S.entries[k]&&S.entries[k].sent)delete S.entries[k];save()}
+    if(peng){await post({type:'pengurus',ustadz:S.ust,cols:cs.map(x=>x.l),t:cs.map(x=>x.t),rows:e.rows.map((r,i)=>({no:i+1,nama:r.n,v:r.v}))});e.sent=new Date().toISOString();delete e.hapus;savP()}
+    toast('✓ Leger terkirim');KUNCI='';$('lg').inert=false;leger(true)}
+  catch(x){$('lg').inert=false;b.disabled=false;b.textContent='Kirim Leger';toast('Belum terkirim: '+x.message+'. Coba lagi.')}});
+$('lg').addEventListener('click',ev=>{const b=ev.target.closest('[data-isi],[data-x]');if(!b||!LG||!LG.ok)return;
+  const hapus=b.dataset.x!==undefined,k=hapus?b.dataset.x:b.dataset.isi,m=k[0]==='m',j=+k.slice(1),col=m?{l:LG.mp[j],t:'n'}:colsP()[j];
+  const sel=[...$('lg').querySelectorAll(m?`[data-mp="${j}"]`:`[data-pc="${j}"]`)].filter(x=>hapus?x.value!=='':x.value.trim()==='');
+  if(!sel.length)return toast(hapus?'Kolom ini sudah kosong':'Tidak ada yang kosong');
+  let v='';if(hapus){if(!confirm('Hapus '+sel.length+' isian di kolom '+col.l+'?'))return}
+  else{v=prompt('Isi '+sel.length+' sel kosong di kolom '+col.l+' dengan:'+(col.t==='g'?' (A–E)':''));if(v===null)return;v=v.trim();if(col.t!=='t')v=v.replace(',','.');if(col.t==='g')v=v.toUpperCase();
+    if(v===''||!(m?num(v)!==null:okP(col.t,v)))return toast('Isian tidak valid')}
+  sel.forEach(x=>{x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))});
+  if(!m&&hapus){entP().hapus=true;savP()}
+  toast(sel.length+(hapus?' isian dihapus. ':' sel diisi. ')+'Tekan Kirim Leger.')});
+document.querySelector('.tabs').addEventListener('click',ev=>{if(pnl()&&ev.target.closest('[data-m="tb"]')&&LG)leger(true)});
+$('add').addEventListener('click',()=>{const e=cur(false);if(e&&pnl()){e.sent='';save()}});
+$('psw').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;PNL=b.dataset.p==='1';KUNCI='';LG=null;kunciNilai(false);tab('vn');if(PNL){buildMpl(S.mpl);S.mpl=$('mpl').value;render()}else renP()};
 
 /* ===== Impor Excel Daftar Nilai (pengurus) ===== */
 const nz=s=>String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -520,23 +621,24 @@ $('xf').onchange=async()=>{const f=$('xf').files[0];if(!f)return;IMP=null;$('xgo
   const wb=XLSX.read(await f.arrayBuffer());
   IMP=susun(parseNilai(wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''})])));
   const ids=Object.keys(IMP.out);if(!ids.length)throw new Error('Tidak ada nilai yang cocok');
-  $('xinfo').innerHTML=ids.map(i=>{const o=IMP.out[i],L=a=>Object.keys(a).map(esc).join(', ')||'–';return`<div class="xc"><b>${esc(CLASSES[i].k)}</b><span>Asatidz: ${L(o.m)}</span><span>Pengurus: ${L(o.p)}</span>${o.mb.length?'<span class="nw">➕ Pelajaran baru: '+o.mb.map(esc).join(', ')+'</span>':''}${o.baru.length?'<span class="nw">➕ Santri baru: '+o.baru.map(esc).join(', ')+'</span>':''}</div>`}).join('')+
+  $('xinfo').innerHTML='<p><b>Centang kelas yang mau diinput</b></p><div class="btns"><button type="button" onclick="pilihSemua(true)">Pilih semua</button><button type="button" onclick="pilihSemua(false)">Kosongkan</button></div>'+ids.map(i=>{const o=IMP.out[i],L=a=>Object.keys(a).map(esc).join(', ')||'–';return`<div class="xc"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" class="xpk" value="${i}" checked style="width:24px;height:24px;flex:none"><b>${esc(CLASSES[i].k)}</b></label><span>Asatidz: ${L(o.m)}</span><span>Pengurus: ${L(o.p)}</span>${o.mb.length?'<span class="nw">➕ Pelajaran baru: '+o.mb.map(esc).join(', ')+'</span>':''}${o.baru.length?'<span class="nw">➕ Santri baru: '+o.baru.map(esc).join(', ')+'</span>':''}</div>`}).join('')+
    (IMP.skip.length?`<details><summary>${IMP.skip.length} catatan (tidak diimpor)</summary>${IMP.skip.map(x=>'<div>'+esc(x)+'</div>').join('')}</details>`:'');
   $('xgo').hidden=false}catch(e){$('xinfo').textContent='Gagal: '+e.message}
  $('xf').value=''};
 async function kirim(body){const j=await(await fetch(API,{method:'POST',body:JSON.stringify(body)})).json();if(!j.ok)throw new Error(j.error||'gagal');return j}
-async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di database yang juga ada di Excel akan DITIMPA. Lanjutkan?':'Isi hanya nilai yang masih kosong di database. Lanjutkan?'))return;
+async function imporKirim(timpa){if(!IMP)return;const pilih=[...document.querySelectorAll('.xpk:checked')].map(x=>x.value);if(!pilih.length)return toast('Centang minimal satu kelas');
+  if(!confirm('Kelas: '+pilih.map(i=>CLASSES[i].k).join(', ')+'\n\n'+(timpa?'ISI SEMUA: nilai di database yang juga ada di Excel akan DITIMPA. Lanjutkan?':'Isi hanya nilai yang masih kosong di database. Lanjutkan?')))return;
  const btn=$('xgo').querySelectorAll('button'),st=$('xst');btn.forEach(b=>b.disabled=true);let done=0,pelMsg='';
  try{
   /* langkah 1: tab PELAJARAN diisi lebih dulu, terpisah dari nilai (tidak ikut gagal bila nilai gagal) */
-  try{const idsP=Object.keys(IMP.out);
+  try{const idsP=pilih;
    const rowsP=idsP.flatMap(i=>{const o=IMP.out[i],k=CLASSES[i].k,cs=colsP(i);return[...Object.keys(o.m).map(nama=>({kelas:k,nama,jenis:'m'})),...Object.keys(o.p).map(nama=>({kelas:k,nama,jenis:(cs.find(c=>c.l===nama)||{}).g}))]});
    st.textContent='Memperbarui tab PELAJARAN…';
    const jp=await kirim({type:'pelajaran',key:KEY,rows:rowsP});
    pelMsg=!Array.isArray(jp.baru)?' Tab PELAJARAN belum diperbarui (skrip server belum versi terbaru).':jp.baru.length?` Tab PELAJARAN: ${jp.baru.length} pelajaran ditambahkan (${jp.baru.join('; ')}).`:' Tab PELAJARAN: tidak ada pelajaran baru.'}
   catch(e){pelMsg=` Tab PELAJARAN gagal: ${e.message}${e.message==='kode salah'?' (pasang Code.gs terbaru lalu Deploy › New version)':''}.`}
   /* langkah 2: santri baru (belum ada di tab KELAS) ditambahkan ke tab KELAS */
-  try{const rowsS=Object.keys(IMP.out).filter(i=>IMP.out[i].baru.length).map(i=>({kelas:CLASSES[i].k,grup:CLASSES[i].g,nama:IMP.out[i].baru}));
+  try{const rowsS=pilih.filter(i=>IMP.out[i].baru.length).map(i=>({kelas:CLASSES[i].k,grup:CLASSES[i].g,nama:IMP.out[i].baru}));
    if(rowsS.length){st.textContent='Memperbarui tab KELAS…';
     const js2=await kirim({type:'santri',key:KEY,rows:rowsS});
     pelMsg+=!Array.isArray(js2.baru)?' Tab KELAS belum diperbarui (skrip server belum versi terbaru).':js2.baru.length?` Tab KELAS: ${js2.baru.length} santri ditambahkan (${js2.baru.join('; ')}).`:' Tab KELAS: tidak ada santri baru.'}}
@@ -546,7 +648,7 @@ async function imporKirim(timpa){if(!IMP||!confirm(timpa?'ISI SEMUA: nilai di da
   if(j.ok===false||!db||!db._DATA||!db._DATA_PENGURUS)throw new Error(j.error||'data lama tidak bisa dibaca, impor dibatalkan');
   const objs=a=>a.length?a.slice(1).map(r=>Object.fromEntries(a[0].map((h,i)=>[String(h).trim().toLowerCase(),r[i]]))):[];
   const js=v=>typeof v==='string'?JSON.parse(v):v;
-  const G=objs(db._DATA),P=objs(db._DATA_PENGURUS),ids=Object.keys(IMP.out);
+  const G=objs(db._DATA),P=objs(db._DATA_PENGURUS),ids=pilih;
   for(const i of ids){const c=CLASSES[i],o=IMP.out[i];
    for(const [mp,t] of Object.entries(o.m)){
     const old=G.filter(x=>{const p=String(x.key||'').split('|');return nz(x.kelas||p[0])===nz(c.k)&&nz(x.mapel||p[1])===nz(mp)}).pop();
